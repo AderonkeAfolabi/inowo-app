@@ -12,7 +12,7 @@ import {
   parseUsdc,
 } from "../../lib/contract";
 import { formatUsdc } from "../../lib/format";
-import type { BudgetLine, EventStatus, Payout } from "../../lib/types";
+import type { BudgetLine, EventStatus, Payout, TicketTier } from "../../lib/types";
 import { buttonClass, inputClass, panelClass } from "./styles";
 import { TxOutcome, useTransaction } from "./useTransaction";
 import { useWallet } from "./WalletProvider";
@@ -28,6 +28,7 @@ interface Props {
   name: string;
   description: string;
   venue: string;
+  tiers: TicketTier[];
   payouts: Payout[];
   budgetLines: BudgetLine[];
 }
@@ -56,6 +57,7 @@ export default function OrganizerPanel({
   name,
   description,
   venue,
+  tiers,
   payouts,
   budgetLines,
 }: Props) {
@@ -63,6 +65,7 @@ export default function OrganizerPanel({
   const { busy, outcome, run } = useTransaction();
   const [pending, setPending] = useState<Pending>(null);
   const [editingDetails, setEditingDetails] = useState(false);
+  const [editingTier, setEditingTier] = useState<number | null>(null);
   // A removed line is zeroed, not deleted, so its id is never reused — filter
   // it out of every display; it never has anything left to release either.
   const publishedLines = budgetLines.filter((l) => l.amount !== "0");
@@ -122,6 +125,24 @@ export default function OrganizerPanel({
             </button>
           )}
         </>
+      )}
+
+      {status === "Active" && tiers.length > 0 && (
+        <TierList
+          tiers={tiers}
+          editingIndex={editingTier}
+          busy={busy}
+          onEdit={(i) => setEditingTier(i)}
+          onCancelEdit={() => setEditingTier(null)}
+          onSubmit={async (i, n, price, cap) => {
+            const ok = await run(
+              () => inowo.updateTier(organizer, eventId, i, n, price, cap, sign),
+              "Ticket tier updated."
+            );
+            if (ok) setEditingTier(null);
+            return ok;
+          }}
+        />
       )}
 
       {status === "Active" && balance === "0" && (
@@ -380,6 +401,141 @@ function EditEventDetailsForm({
       </Field>
 
       <div className="flex gap-3">
+        <button type="submit" disabled={busy || !valid} className={`${buttonClass} flex-1`}>
+          {busy ? "Waiting for confirmation…" : "Save"}
+        </button>
+        <button
+          type="button"
+          onClick={onCancel}
+          disabled={busy}
+          className="border border-white/15 hover:border-white/30 text-sm font-medium px-4 rounded-lg transition-colors disabled:opacity-50"
+        >
+          Cancel
+        </button>
+      </div>
+    </form>
+  );
+}
+
+function TierList({
+  tiers,
+  editingIndex,
+  busy,
+  onEdit,
+  onCancelEdit,
+  onSubmit,
+}: {
+  tiers: TicketTier[];
+  editingIndex: number | null;
+  busy: boolean;
+  onEdit: (index: number) => void;
+  onCancelEdit: () => void;
+  onSubmit: (index: number, name: string, price: bigint, supplyCap: number) => Promise<boolean>;
+}) {
+  return (
+    <div className="pb-3 border-b border-white/10">
+      <p className="text-xs text-slate-500 mb-2">Ticket tiers</p>
+      <ul className="space-y-2">
+        {tiers.map((tier, i) => (
+          <li key={i}>
+            {editingIndex === i ? (
+              <EditTierForm
+                initialName={tier.name}
+                initialPrice={BigInt(tier.price)}
+                initialSupplyCap={tier.supply_cap}
+                busy={busy}
+                onCancel={onCancelEdit}
+                onSubmit={(n, p, c) => onSubmit(i, n, p, c)}
+              />
+            ) : (
+              <div className="flex justify-between items-center text-sm">
+                <span className="text-slate-300">{tier.name}</span>
+                <span className="flex items-center gap-2">
+                  <span className="font-mono text-slate-400">
+                    {formatUsdc(tier.price)} · {tier.tickets_sold}/{tier.supply_cap} sold
+                  </span>
+                  {tier.tickets_sold === 0 && (
+                    <button
+                      type="button"
+                      onClick={() => onEdit(i)}
+                      disabled={busy}
+                      className="text-xs text-violet-400 hover:text-violet-300 disabled:opacity-50"
+                    >
+                      Edit
+                    </button>
+                  )}
+                </span>
+              </div>
+            )}
+          </li>
+        ))}
+      </ul>
+    </div>
+  );
+}
+
+/** Inverse of parseUsdc, for pre-filling an edit form with an existing stroops amount. */
+function stroopsToDecimalString(stroops: bigint): string {
+  const STROOPS_PER_USDC = BigInt(10_000_000);
+  const whole = stroops / STROOPS_PER_USDC;
+  const fraction = stroops % STROOPS_PER_USDC;
+  if (fraction === BigInt(0)) return whole.toString();
+  const fractionStr = fraction.toString().padStart(7, "0").replace(/0+$/, "");
+  return `${whole}.${fractionStr}`;
+}
+
+function EditTierForm({
+  initialName,
+  initialPrice,
+  initialSupplyCap,
+  busy,
+  onCancel,
+  onSubmit,
+}: {
+  initialName: string;
+  initialPrice: bigint;
+  initialSupplyCap: number;
+  busy: boolean;
+  onCancel: () => void;
+  onSubmit: (name: string, price: bigint, supplyCap: number) => Promise<boolean>;
+}) {
+  const [name, setName] = useState(initialName);
+  const [priceInput, setPriceInput] = useState(() => stroopsToDecimalString(initialPrice));
+  const [supplyCapInput, setSupplyCapInput] = useState(String(initialSupplyCap));
+
+  const price = parseUsdc(priceInput);
+  const supplyCap = /^\d+$/.test(supplyCapInput) ? Number(supplyCapInput) : null;
+  const valid =
+    name.trim().length > 0 && price !== null && price > BigInt(0) && supplyCap !== null && supplyCap > 0;
+
+  return (
+    <form
+      onSubmit={(e) => {
+        e.preventDefault();
+        if (valid) onSubmit(name.trim(), price, supplyCap);
+      }}
+      className="space-y-2 bg-slate-950 border border-white/10 rounded-lg p-3"
+    >
+      <Field id="tier-name" label="Tier name" error={null}>
+        <input value={name} onChange={(e) => setName(e.target.value)} className={inputClass} />
+      </Field>
+      <Field id="tier-price" label="Price (USDC)" error={null}>
+        <input
+          inputMode="decimal"
+          value={priceInput}
+          onChange={(e) => setPriceInput(e.target.value)}
+          className={inputClass}
+        />
+      </Field>
+      <Field id="tier-cap" label="Supply cap" error={null}>
+        <input
+          inputMode="numeric"
+          value={supplyCapInput}
+          onChange={(e) => setSupplyCapInput(e.target.value)}
+          className={inputClass}
+        />
+      </Field>
+      <div className="flex gap-2">
         <button type="submit" disabled={busy || !valid} className={`${buttonClass} flex-1`}>
           {busy ? "Waiting for confirmation…" : "Save"}
         </button>

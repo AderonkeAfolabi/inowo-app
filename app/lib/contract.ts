@@ -312,6 +312,33 @@ export const inowo = {
       sign
     ),
 
+  /**
+   * Corrects a tier's name, price, or supply cap. Only while the event is
+   * Active and before that tier's first sale.
+   */
+  updateTier: (
+    organizer: string,
+    eventId: number,
+    tierIndex: number,
+    name: string,
+    price: bigint,
+    supplyCap: number,
+    sign: Signer
+  ) =>
+    invoke(
+      organizer,
+      "update_tier",
+      [
+        address(organizer),
+        u32(eventId),
+        u32(tierIndex),
+        str(name),
+        i128(price),
+        u32(supplyCap),
+      ],
+      sign
+    ),
+
   /** Attaches a SHA-256 receipt hash (hex-encoded) to a payout, once, as proof of spend. */
   attachReceipt: (
     organizer: string,
