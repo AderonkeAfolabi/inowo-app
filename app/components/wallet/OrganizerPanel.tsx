@@ -146,6 +146,18 @@ export default function OrganizerPanel({
       )}
 
       {status === "Active" && balance === "0" && (
+        <AddTierForm
+          busy={busy}
+          onSubmit={(n, price, cap) =>
+            run(
+              () => inowo.addTier(organizer, eventId, n, price, cap, sign),
+              `Added ticket tier: ${n}.`
+            )
+          }
+        />
+      )}
+
+      {status === "Active" && balance === "0" && (
         <AddBudgetLineForm
           remaining={
             BigInt(fundingGoal) -
@@ -548,6 +560,79 @@ function EditTierForm({
           Cancel
         </button>
       </div>
+    </form>
+  );
+}
+
+function AddTierForm({
+  busy,
+  onSubmit,
+}: {
+  busy: boolean;
+  onSubmit: (name: string, price: bigint, supplyCap: number) => Promise<boolean>;
+}) {
+  const [name, setName] = useState("");
+  const [priceInput, setPriceInput] = useState("");
+  const [supplyCapInput, setSupplyCapInput] = useState("");
+
+  const price = parseUsdc(priceInput);
+  const supplyCap = /^\d+$/.test(supplyCapInput) ? Number(supplyCapInput) : null;
+  const valid =
+    name.trim().length > 0 && price !== null && price > BigInt(0) && supplyCap !== null && supplyCap > 0;
+
+  return (
+    <form
+      onSubmit={async (e) => {
+        e.preventDefault();
+        if (!valid) return;
+        if (await onSubmit(name.trim(), price, supplyCap)) {
+          setName("");
+          setPriceInput("");
+          setSupplyCapInput("");
+        }
+      }}
+      className="space-y-3 pb-3 border-b border-white/10"
+    >
+      <p className="text-sm text-slate-400">
+        Add another ticket tier before anyone funds this event — this locks
+        the moment the first contribution lands, same as the budget.
+      </p>
+
+      <Field id="new-tier-name" label="Tier name" error={null}>
+        <input
+          id="new-tier-name"
+          placeholder="e.g. Student"
+          value={name}
+          onChange={(e) => setName(e.target.value)}
+          className={inputClass}
+        />
+      </Field>
+
+      <Field id="new-tier-price" label="Price (USDC)" error={null}>
+        <input
+          id="new-tier-price"
+          inputMode="decimal"
+          placeholder="e.g. 5"
+          value={priceInput}
+          onChange={(e) => setPriceInput(e.target.value)}
+          className={inputClass}
+        />
+      </Field>
+
+      <Field id="new-tier-cap" label="Supply cap" error={null}>
+        <input
+          id="new-tier-cap"
+          inputMode="numeric"
+          placeholder="e.g. 50"
+          value={supplyCapInput}
+          onChange={(e) => setSupplyCapInput(e.target.value)}
+          className={inputClass}
+        />
+      </Field>
+
+      <button type="submit" disabled={busy || !valid} className={buttonClass}>
+        {busy ? "Waiting for confirmation…" : "Add tier"}
+      </button>
     </form>
   );
 }

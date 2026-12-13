@@ -339,6 +339,25 @@ export const inowo = {
       sign
     ),
 
+  /**
+   * Publishes an additional ticket tier. Only while the event is Active and
+   * before its first sponsorship or ticket sale. Returns the new tier's index.
+   */
+  addTier: (
+    organizer: string,
+    eventId: number,
+    name: string,
+    price: bigint,
+    supplyCap: number,
+    sign: Signer
+  ) =>
+    invoke(
+      organizer,
+      "add_tier",
+      [address(organizer), u32(eventId), str(name), i128(price), u32(supplyCap)],
+      sign
+    ),
+
   /** Attaches a SHA-256 receipt hash (hex-encoded) to a payout, once, as proof of spend. */
   attachReceipt: (
     organizer: string,
@@ -414,6 +433,7 @@ const CONTRACT_ERRORS: Record<number, string> = {
   33: "This tier already has a sale, so it can no longer be edited.",
   34: "That would push the event's balance past its funding goal.",
   35: "This event's details can no longer be edited once it has a sponsorship or ticket sale.",
+  36: "New ticket tiers can only be added before this event's first sponsorship or ticket sale.",
 };
 
 /**
