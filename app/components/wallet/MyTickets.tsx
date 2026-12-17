@@ -193,6 +193,7 @@ export default function MyTickets() {
               (transferOpen === key ? (
                 <TransferForm
                   busy={transferring === key}
+                  currentAddress={address}
                   onCancel={() => setTransferOpen(null)}
                   onSubmit={(to) => doTransfer(eventId, ticketId, to)}
                 />
@@ -219,21 +220,26 @@ export default function MyTickets() {
 
 function TransferForm({
   busy,
+  currentAddress,
   onCancel,
   onSubmit,
 }: {
   busy: boolean;
+  currentAddress: string;
   onCancel: () => void;
   onSubmit: (to: string) => void;
 }) {
   const [to, setTo] = useState("");
-  const valid = isStellarAddress(to);
+  const [confirming, setConfirming] = useState(false);
+  const trimmedTo = to.trim();
+  const valid = isStellarAddress(trimmedTo);
+  const isSelfTransfer = valid && trimmedTo === currentAddress;
 
   return (
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (valid) onSubmit(to.trim());
+        if (valid && !isSelfTransfer) setConfirming(true);
       }}
       className="mt-4 space-y-2"
     >
@@ -246,8 +252,8 @@ function TransferForm({
         autoFocus
       />
       <div className="flex gap-2">
-        <button type="submit" disabled={busy || !valid} className={`${buttonClass} flex-1`}>
-          {busy ? "Transferring…" : "Confirm transfer"}
+        <button type="submit" disabled={busy || !valid || isSelfTransfer} className={`${buttonClass} flex-1`}>
+          {busy ? "Transferring…" : "Review transfer"}
         </button>
         <button
           type="button"
@@ -258,6 +264,37 @@ function TransferForm({
           Cancel
         </button>
       </div>
+      {isSelfTransfer && (
+        <p className="text-sm text-amber-400">
+          Choose a different wallet address. You cannot transfer a ticket to yourself.
+        </p>
+      )}
+      {confirming && !isSelfTransfer && (
+        <div className="border border-amber-400/30 bg-amber-400/5 rounded-lg p-3 space-y-3">
+          <p className="text-sm text-amber-200">
+            Transfer this ticket to <span className="font-mono break-all">{trimmedTo}</span>?
+            This cannot be undone by you.
+          </p>
+          <div className="flex gap-2">
+            <button
+              type="button"
+              onClick={() => onSubmit(trimmedTo)}
+              disabled={busy}
+              className={`${buttonClass} flex-1`}
+            >
+              {busy ? "Transferring…" : "Confirm transfer"}
+            </button>
+            <button
+              type="button"
+              onClick={() => setConfirming(false)}
+              disabled={busy}
+              className="border border-white/15 hover:border-white/30 text-sm font-medium px-4 rounded-lg transition-colors disabled:opacity-50"
+            >
+              Back
+            </button>
+          </div>
+        </div>
+      )}
     </form>
   );
 }
