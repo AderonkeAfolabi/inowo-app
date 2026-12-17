@@ -102,6 +102,16 @@ See the [Issues](https://github.com/inowo-labs/inowo-app/issues) tab for scoped 
 - [inowo-Contract](https://github.com/inowo-labs/inowo-Contract) — Soroban smart contract (Rust)
 - [inowo-api](https://github.com/inowo-labs/inowo-api) — read API over the contract
 
+## Local test data
+
+To run the full local stack with real contract data:
+
+1. Follow [inowo-Contract's setup instructions](https://github.com/inowo-labs/inowo-Contract#readme), deploy or select a testnet contract, and run its `scripts/seed-testnet.sh` script.
+2. Follow [inowo-api's setup instructions](https://github.com/inowo-labs/inowo-api#readme), configure it with the same contract ID and network, and start the API locally.
+3. Copy `.env.example` to `.env.local`, set `NEXT_PUBLIC_API_URL=http://localhost:3001` and the same testnet contract settings, then run `npm run dev` here.
+
+The app reads events and tickets from the API; the contract seed script and API must be running before the pages can show local test data.
+
 ## License
 
 [MIT](./LICENSE)
