@@ -162,7 +162,11 @@ export default function CreateEventForm() {
   return (
     <form onSubmit={submit} className="space-y-8" noValidate>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Labeled id="event-name" label="Event name">
+        <Labeled
+          id="event-name"
+          label="Event name"
+          hint={`${Array.from(name).length} characters`}
+        >
           <input
             id="event-name"
             value={name}
@@ -171,7 +175,11 @@ export default function CreateEventForm() {
             placeholder="e.g. Lagos Stellar Builders Meetup"
           />
         </Labeled>
-        <Labeled id="event-venue" label="Venue">
+        <Labeled
+          id="event-venue"
+          label="Venue"
+          hint={`${Array.from(venue).length} characters`}
+        >
           <input
             id="event-venue"
             value={venue}
@@ -309,18 +317,23 @@ export default function CreateEventForm() {
 function Labeled({
   id,
   label,
+  hint,
   children,
 }: {
   id: string;
   label: string;
+  hint?: string;
   children: React.ReactNode;
 }) {
   return (
     <div className="flex flex-col gap-1">
       {label && (
-        <label htmlFor={id} className="text-sm text-slate-400">
-          {label}
-        </label>
+        <div className="flex justify-between text-sm">
+          <label htmlFor={id} className="text-slate-400">
+            {label}
+          </label>
+          {hint && <span className="text-xs text-slate-500">{hint}</span>}
+        </div>
       )}
       {children}
     </div>

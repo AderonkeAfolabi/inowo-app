@@ -5,6 +5,8 @@ import { api } from "./lib/api";
 import { formatUsdc } from "./lib/format";
 import type { PlatformStats } from "./lib/types";
 
+const apiDocsUrl = `${(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001").replace(/\/+$/, "")}/docs`;
+
 export default async function Home() {
   await connection();
   const stats = await api.stats().catch<PlatformStats | null>(() => null);
@@ -133,7 +135,17 @@ export default async function Home() {
       <footer className="border-t border-white/10 px-6 py-8">
         <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-sm text-slate-500">
           <span>Inowo — MIT License</span>
-          <span>Built on Stellar · Settled in USDC</span>
+          <div className="flex items-center gap-4">
+            <a
+              href={apiDocsUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-slate-300 transition-colors"
+            >
+              API Docs ↗
+            </a>
+            <span>Built on Stellar · Settled in USDC</span>
+          </div>
         </div>
       </footer>
     </div>
