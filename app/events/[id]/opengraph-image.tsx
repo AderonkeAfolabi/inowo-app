@@ -1,7 +1,7 @@
 import { notFound } from "next/navigation";
 import { ImageResponse } from "next/og";
-import { api, ApiError } from "../../../lib/api";
-import { formatUsdc, percent } from "../../../lib/format";
+import { api, ApiError } from "../../lib/api";
+import { formatUsdc, percent } from "../../lib/format";
 
 export const size = { width: 1200, height: 630 };
 export const contentType = "image/png";
