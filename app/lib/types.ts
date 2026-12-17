@@ -102,6 +102,20 @@ export interface FeedPage {
   offset: number;
 }
 
+export interface HealthResponse {
+  status: "ok";
+  version: string;
+  uptimeSeconds: number;
+  network: string;
+  contractId: string;
+  rpcCache: {
+    hits: number;
+    misses: number;
+    size: number;
+    ttlMs: number;
+  };
+}
+
 export interface EventTicket {
   id: number;
   event_id: number;

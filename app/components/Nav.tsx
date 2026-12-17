@@ -28,6 +28,12 @@ export default function Nav() {
             Activity
           </Link>
           <Link
+            href="/status"
+            className="text-sm text-slate-400 hover:text-white transition-colors"
+          >
+            Status
+          </Link>
+          <Link
             href="/tickets"
             className="text-sm text-slate-400 hover:text-white transition-colors"
           >

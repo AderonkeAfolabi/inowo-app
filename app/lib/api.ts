@@ -3,6 +3,7 @@ import type {
   EventBalance,
   EventTicket,
   FeedPage,
+  HealthResponse,
   InowoEvent,
   OrganizerStats,
   Payout,
@@ -63,4 +64,6 @@ export const api = {
     ),
   /** Platform-wide totals: event count plus total sponsored/ticket sales/released/refunded. */
   stats: () => get<PlatformStats>("/api/stats"),
+  /** Live health, uptime, and RPC cache stats reported by inowo-api. */
+  health: () => get<HealthResponse>("/health"),
 };

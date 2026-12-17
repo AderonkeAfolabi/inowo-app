@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import { cache } from "react";
 import Nav from "../../components/Nav";
+import Breadcrumbs from "../../components/Breadcrumbs";
 import BackButton from "../../components/BackButton";
 import StatusBadge from "../../components/StatusBadge";
 import AddressLink from "../../components/AddressLink";
@@ -69,6 +70,13 @@ export default async function EventDetailPage({ params }: Props) {
       <Nav />
 
       <div className="max-w-5xl mx-auto px-6 py-16">
+        <Breadcrumbs
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Events", href: "/events" },
+            { label: event.name },
+          ]}
+        />
         <BackButton label="Back to Events" />
 
         <header className="mb-10">
