@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { notFound } from "next/navigation";
 import { connection } from "next/server";
 import Nav from "../../components/Nav";
+import Breadcrumbs from "../../components/Breadcrumbs";
 import BackButton from "../../components/BackButton";
 import EventCard from "../../components/EventCard";
 import { api } from "../../lib/api";
@@ -45,6 +46,13 @@ export default async function OrganizerPage({ params }: Props) {
       <Nav />
 
       <div className="max-w-5xl mx-auto px-6 py-16">
+        <Breadcrumbs
+          items={[
+            { label: "Home", href: "/" },
+            { label: "Events", href: "/events" },
+            { label: `Organizer ${shortAddress(address)}` },
+          ]}
+        />
         <BackButton label="Back" />
 
         <header className="mb-10">
