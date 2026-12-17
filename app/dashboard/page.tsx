@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import Link from "next/link";
 import Nav from "../components/Nav";
 import CreateEventForm from "../components/wallet/CreateEventForm";
+import OrganizerProfileLink from "../components/wallet/OrganizerProfileLink";
 
 export const metadata: Metadata = {
   title: "Organizer Dashboard | Inowo",
@@ -22,7 +23,10 @@ export default function DashboardPage() {
         </div>
 
         <section className="mb-12">
-          <h2 className="text-xl font-semibold mb-6">Create a new event</h2>
+          <div className="flex items-end justify-between gap-4 mb-6">
+            <h2 className="text-xl font-semibold">Create a new event</h2>
+            <OrganizerProfileLink />
+          </div>
           <CreateEventForm />
         </section>
 
