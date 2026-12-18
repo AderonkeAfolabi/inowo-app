@@ -7,6 +7,7 @@ import { api } from "../lib/api";
 import { txUrl } from "../lib/contract";
 import { formatDateTime, formatUsdc, shortHash } from "../lib/format";
 import type { FeedEventType, FeedItem } from "../lib/types";
+import { groupFeedByDay } from "./groupFeedByDay";
 
 export const metadata: Metadata = {
   title: "Activity | Inowo",
@@ -25,6 +26,15 @@ const LABELS: Record<FeedEventType, string> = {
   funds_released: "was paid from",
   ticket_refunded: "was refunded a ticket for",
   sponsorship_refunded: "was refunded a sponsorship from",
+};
+
+const ICONS: Record<FeedEventType, string> = {
+  event_created: "🎉",
+  sponsored: "🤝",
+  ticket_purchased: "🎟️",
+  funds_released: "💸",
+  ticket_refunded: "↩️",
+  sponsorship_refunded: "🔄",
 };
 
 export default async function ActivityPage({ searchParams }: Props) {
@@ -64,15 +74,24 @@ export default async function ActivityPage({ searchParams }: Props) {
             </p>
           </div>
         ) : (
-          <ul className="bg-slate-900 border border-white/10 rounded-xl divide-y divide-white/10">
-            {feed.data.map((item) => (
-              <FeedRow
-                key={`${item.tx_hash}-${item.ledger}-${item.event_id}`}
-                item={item}
-                eventName={eventNames.get(item.event_id) ?? `Event #${item.event_id}`}
-              />
+          <div className="space-y-8">
+            {groupFeedByDay(feed.data, new Date()).map((group) => (
+              <section key={group.label}>
+                <h2 className="text-xs font-medium text-slate-400 mb-3">
+                  {group.label}
+                </h2>
+                <ul className="bg-slate-900 border border-white/10 rounded-xl divide-y divide-white/10">
+                  {group.items.map((item) => (
+                    <FeedRow
+                      key={`${item.tx_hash}-${item.ledger}-${item.event_id}`}
+                      item={item}
+                      eventName={eventNames.get(item.event_id) ?? `Event #${item.event_id}`}
+                    />
+                  ))}
+                </ul>
+              </section>
             ))}
-          </ul>
+          </div>
         )}
 
         <div className="flex justify-between mt-8 text-sm">
@@ -103,30 +122,35 @@ export default async function ActivityPage({ searchParams }: Props) {
 function FeedRow({ item, eventName }: { item: FeedItem; eventName: string }) {
   return (
     <li className="p-4 text-sm flex items-start justify-between gap-4">
-      <div>
-        <p>
-          <AddressLink address={item.address} /> {LABELS[item.type]}{" "}
-          <Link
-            href={`/events/${item.event_id}`}
-            className="text-violet-400 hover:text-violet-300"
-          >
-            {eventName}
-          </Link>
-          {item.ticket_id !== undefined && (
-            <span className="text-slate-500"> (ticket #{item.ticket_id})</span>
-          )}
-        </p>
-        <p className="text-slate-500 text-xs mt-1">
-          {formatDateTime(item.timestamp)} ·{" "}
-          <a
-            href={txUrl(item.tx_hash)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="hover:text-slate-300"
-          >
-            {shortHash(item.tx_hash)}
-          </a>
-        </p>
+      <div className="flex items-start gap-3">
+        <span aria-hidden="true" className="text-base leading-5 w-5 text-center shrink-0">
+          {ICONS[item.type]}
+        </span>
+        <div>
+          <p>
+            <AddressLink address={item.address} /> {LABELS[item.type]}{" "}
+            <Link
+              href={`/events/${item.event_id}`}
+              className="text-violet-400 hover:text-violet-300"
+            >
+              {eventName}
+            </Link>
+            {item.ticket_id !== undefined && (
+              <span className="text-slate-500"> (ticket #{item.ticket_id})</span>
+            )}
+          </p>
+          <p className="text-slate-500 text-xs mt-1">
+            {formatDateTime(item.timestamp)} ·{" "}
+            <a
+              href={txUrl(item.tx_hash)}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-slate-300"
+            >
+              {shortHash(item.tx_hash)}
+            </a>
+          </p>
+        </div>
       </div>
       {item.amount !== undefined && (
         <span className="font-mono shrink-0">{formatUsdc(item.amount)}</span>
