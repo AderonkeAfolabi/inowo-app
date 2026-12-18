@@ -35,6 +35,33 @@ export function formatDateTime(iso: string): string {
   });
 }
 
+/** Format Unix seconds as a UTC date and time without changing formatDate. */
+export function formatDateTimeFromUnix(seconds: number): string {
+  return new Date(seconds * 1000).toLocaleString("en-US", {
+    month: "short", day: "numeric", year: "numeric",
+    hour: "numeric", minute: "2-digit", timeZone: "UTC", timeZoneName: "short",
+  });
+}
+
+/** Relative time for an ISO 8601 timestamp. */
+export function formatRelativeTime(iso: string, now = Date.now()): string {
+  const timestamp = new Date(iso).getTime();
+  if (!Number.isFinite(timestamp)) return "Unknown time";
+  const elapsed = Math.round((timestamp - now) / 1000);
+  const units: [number, Intl.RelativeTimeFormatUnit][] = [
+    [60, "second"], [60, "minute"], [24, "hour"], [7, "day"],
+    [4.34524, "week"], [12, "month"], [Number.POSITIVE_INFINITY, "year"],
+  ];
+  let value = elapsed;
+  let unit: Intl.RelativeTimeFormatUnit = "second";
+  for (const [limit, next] of units) {
+    unit = next;
+    if (Math.abs(value) < limit) break;
+    value = Math.round(value / limit);
+  }
+  return new Intl.RelativeTimeFormat("en", { numeric: "auto" }).format(value, unit);
+}
+
 const EXPLORER = "https://stellar.expert/explorer/testnet";
 
 export function accountUrl(address: string): string {

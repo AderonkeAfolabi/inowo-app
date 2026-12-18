@@ -8,7 +8,8 @@
     "build": "next build",
     "start": "next start",
     "lint": "eslint",
-    "test": "vitest run"
+    "test": "vitest run",
+    "check:routes": "node scripts/check-route-boundaries.mjs"
   },
   "dependencies": {
     "@stellar/freighter-api": "^6.0.1",
