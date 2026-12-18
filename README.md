@@ -1,10 +1,31 @@
 # Inowo App
 
+[![CI](https://github.com/inowo-labs/inowo-app/actions/workflows/ci.yml/badge.svg)](https://github.com/inowo-labs/inowo-app/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/License-MIT-blue.svg)](./LICENSE)
+
 Web frontend for [Inowo](https://github.com/inowo-labs/inowo-Contract) — sponsorship escrow and accountable event budgets on Stellar.
 
 Organizers create events and manage check-in, sponsors fund events and see every contribution, and attendees buy tickets — all signed with a Stellar wallet and settled in USDC by the contract.
 
 Built with Next.js, TypeScript, and Tailwind CSS.
+
+## Table of contents
+
+- [Architecture](#architecture)
+- [Screenshots](#screenshots)
+- [Getting started](#getting-started)
+- [Environment variables](#environment-variables)
+- [Stack](#stack)
+- [Pages](#pages)
+- [Try it on testnet](#try-it-on-testnet)
+- [Open for contributors](#open-for-contributors)
+- [Related repos](#related-repos)
+- [Local test data](#local-test-data)
+- [License](#license)
+
+## Architecture
+
+This app has no backend or API routes of its own. All state-changing writes (creating events, publishing budgets, sponsoring, buying tickets, checking in, releasing funds, and claiming refunds) are signed by the user's Stellar wallet and submitted directly to the Soroban smart contract, while all reads are fetched from [inowo-api](https://github.com/inowo-labs/inowo-api).
 
 ## Screenshots
 
@@ -61,12 +82,13 @@ npm run build
 
 The app uses the following environment variables. Copy `.env.example` to `.env.local` and fill in the values before running locally.
 
-| Variable                         | Description                                          | Example                               |
-| -------------------------------- | ---------------------------------------------------- | ------------------------------------- |
-| `NEXT_PUBLIC_API_URL`            | Base URL for the Inowo API                           | `http://localhost:3001`               |
-| `NEXT_PUBLIC_CONTRACT_ID`        | Inowo contract the wallet signs transactions for     | `CCWFDV2M…NOPV` (testnet)             |
-| `NEXT_PUBLIC_STELLAR_RPC_URL`    | Soroban RPC used to simulate and submit transactions | `https://soroban-testnet.stellar.org` |
-| `NEXT_PUBLIC_NETWORK_PASSPHRASE` | Network the wallet must be on                        | `Test SDF Network ; September 2015`   |
+| Variable                               | Purpose                                                                     | Default                                                      |
+| -------------------------------------- | --------------------------------------------------------------------------- | ------------------------------------------------------------ |
+| `NEXT_PUBLIC_API_URL`                  | Base URL for the Inowo read API                                             | `http://localhost:3001`                                      |
+| `NEXT_PUBLIC_CONTRACT_ID`              | Inowo contract the wallet signs transactions for                            | `CCWFDV2MIDV7QOEUJNZDFRRJY75O7S65JPVJ2S2WNARJ4INEMDTCNOPV`   |
+| `NEXT_PUBLIC_STELLAR_RPC_URL`          | Soroban RPC used to simulate and submit transactions                        | `https://soroban-testnet.stellar.org`                        |
+| `NEXT_PUBLIC_NETWORK_PASSPHRASE`       | Network the wallet must be on                                               | `Test SDF Network ; September 2015`                          |
+| `NEXT_PUBLIC_HIGH_PRICE_WARNING_USDC`  | Ticket price threshold (in USDC) above which a confirmation prompt is shown | `10000`                                                      |
 
 ```bash
 cp .env.example .env.local
