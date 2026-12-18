@@ -4,7 +4,7 @@ import { join, relative, resolve } from "node:path";
 
 // These routes are synchronous shells or client-only entry points and intentionally
 // have inline empty/error states rather than route-level loading/error UI.
-const EXCEPTIONS = new Set([".", "dashboard", "status", "tickets"]);
+const EXCEPTIONS = new Set([".", "dashboard", "tickets"]);
 const root = resolve(process.argv[2] ?? "app");
 function pageDirs(dir) {
   const found = [];
