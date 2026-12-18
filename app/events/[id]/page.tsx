@@ -11,7 +11,7 @@ import AddressLink from "../../components/AddressLink";
 import EventActions from "../../components/wallet/EventActions";
 import OrganizerPanel from "../../components/wallet/OrganizerPanel";
 import { api, ApiError } from "../../lib/api";
-import { formatDateTimeFromUnix, formatUsdc, percent, shortHash } from "../../lib/format";
+import { formatDate, formatDateTimeFromUnix, formatUsdc, percent, shortHash } from "../../lib/format";
 import type { InowoEvent } from "../../lib/types";
 
 interface Props {
