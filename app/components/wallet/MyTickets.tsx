@@ -30,6 +30,7 @@ type ActionOutcome = { ok: boolean; message: string };
 export default function MyTickets() {
   const { address, sign } = useWallet();
   const [loading, setLoading] = useState(true);
+  const [scanProgress, setScanProgress] = useState<{ checked: number; total: number } | null>(null);
   const [tickets, setTickets] = useState<OwnedTicket[]>([]);
   const [scanError, setScanError] = useState<string | null>(null);
   const [refunding, setRefunding] = useState<string | null>(null);
@@ -40,12 +41,14 @@ export default function MyTickets() {
   const scan = useCallback(async () => {
     if (!address) return;
     setLoading(true);
+    setScanProgress(null);
     setScanError(null);
     try {
       const events = await api.events();
       const found: OwnedTicket[] = [];
+      setScanProgress({ checked: 0, total: events.length });
 
-      for (const event of events) {
+      for (const [index, event] of events.entries()) {
         const [ownedTickets, tiers] = await Promise.all([
           api.ticketsByOwner(event.id, address),
           api.tiers(event.id),
@@ -64,6 +67,7 @@ export default function MyTickets() {
             ticket,
           });
         }
+        setScanProgress({ checked: index + 1, total: events.length });
       }
       setTickets(found);
     } catch (err) {
@@ -125,7 +129,13 @@ export default function MyTickets() {
   }
 
   if (loading) {
-    return <p className="text-slate-400 text-sm">Scanning events for your tickets…</p>;
+    return (
+      <p className="text-slate-400 text-sm" aria-live="polite">
+        {scanProgress
+          ? `Checked ${scanProgress.checked} of ${scanProgress.total} events…`
+          : "Scanning events for your tickets…"}
+      </p>
+    );
   }
 
   if (scanError) {

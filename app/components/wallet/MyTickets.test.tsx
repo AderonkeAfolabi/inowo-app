@@ -1,8 +1,21 @@
 // @vitest-environment jsdom
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 import type { EventTicket } from "../../lib/types";
-import { StatusPill, TransferForm } from "./MyTickets";
+
+const apiMocks = vi.hoisted(() => ({
+  owner: "GC7ULAOVNNIP5VP5LRMXXOOIP34IK2I7JN55Z6KVCQYWQ753ZKJRQDWE",
+  events: vi.fn(),
+  ticketsByOwner: vi.fn(),
+  tiers: vi.fn(),
+}));
+
+vi.mock("../../lib/api", () => ({ api: apiMocks }));
+vi.mock("./WalletProvider", () => ({
+  useWallet: () => ({ address: apiMocks.owner, sign: vi.fn() }),
+}));
+
+import MyTickets, { StatusPill, TransferForm } from "./MyTickets";
 
 afterEach(cleanup);
 
@@ -55,5 +68,36 @@ describe("TransferForm", () => {
     expect(submit.disabled).toBe(false);
     fireEvent.click(submit);
     expect(screen.getByRole("button", { name: "Confirm transfer" })).toBeTruthy();
+  });
+});
+
+describe("MyTickets scan progress", () => {
+  it("updates the checked event count while later events are still scanning", async () => {
+    let finishFirstEvent!: (value: EventTicket[]) => void;
+    let finishSecondEvent!: (value: EventTicket[]) => void;
+    const firstEventTickets = new Promise<EventTicket[]>((resolve) => {
+      finishFirstEvent = resolve;
+    });
+    const secondEventTickets = new Promise<EventTicket[]>((resolve) => {
+      finishSecondEvent = resolve;
+    });
+    apiMocks.events.mockResolvedValue([
+      { id: 1, name: "One", status: "Active" },
+      { id: 2, name: "Two", status: "Active" },
+      { id: 3, name: "Three", status: "Active" },
+    ]);
+    apiMocks.ticketsByOwner
+      .mockReturnValueOnce(firstEventTickets)
+      .mockReturnValueOnce(secondEventTickets)
+      .mockResolvedValue([]);
+    apiMocks.tiers.mockResolvedValue([]);
+
+    render(<MyTickets />);
+
+    expect(await screen.findByText("Checked 0 of 3 events…")).toBeTruthy();
+    finishFirstEvent([]);
+    expect(await screen.findByText("Checked 1 of 3 events…")).toBeTruthy();
+    finishSecondEvent([]);
+    await waitFor(() => expect(apiMocks.ticketsByOwner).toHaveBeenCalledTimes(3));
   });
 });
