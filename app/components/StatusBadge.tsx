@@ -8,9 +8,7 @@ const styles: Record<EventStatus, string> = {
 
 export default function StatusBadge({ status }: { status: EventStatus }) {
   return (
-    <span
-      className={`shrink-0 text-xs border px-2 py-0.5 rounded-full ${styles[status]}`}
-    >
+    <span className={`shrink-0 text-xs border px-2 py-0.5 rounded-full ${styles[status]}`}>
       {status}
     </span>
   );

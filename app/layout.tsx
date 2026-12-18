@@ -16,8 +16,7 @@ const geistMono = Geist_Mono({
 
 export const metadata: Metadata = {
   title: "Inowo — Transparent Event Management on Stellar",
-  description:
-    "Every sponsorship, ticket sale, and payout on-chain. Auditable and open to anyone.",
+  description: "Every sponsorship, ticket sale, and payout on-chain. Auditable and open to anyone.",
   openGraph: {
     title: "Inowo — Transparent Event Management on Stellar",
     description:
@@ -40,10 +39,7 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html
-      lang="en"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
-    >
+    <html lang="en" className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}>
       <body className="min-h-full flex flex-col">
         <WalletProvider>
           <TestnetBanner />

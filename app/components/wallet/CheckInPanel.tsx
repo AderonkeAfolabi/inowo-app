@@ -58,8 +58,7 @@ export default function CheckInPanel({ eventId, organizer, status, tierNames }: 
     return (
       <div className={panelClass}>
         <p className="text-sm text-slate-400">
-          This event was cancelled — check-in is closed. Ticket holders can claim a refund
-          instead.
+          This event was cancelled — check-in is closed. Ticket holders can claim a refund instead.
         </p>
       </div>
     );
@@ -137,10 +136,16 @@ export default function CheckInPanel({ eventId, organizer, status, tierNames }: 
       {lookup.status === "loading" && <p className="text-slate-400 text-sm">Checking the chain…</p>}
 
       {lookup.status === "not-found" && (
-        <Banner tone="red" title="NO SUCH TICKET" body={`There's no ticket #${ticketIdInput} for this event.`} />
+        <Banner
+          tone="red"
+          title="NO SUCH TICKET"
+          body={`There's no ticket #${ticketIdInput} for this event.`}
+        />
       )}
 
-      {lookup.status === "error" && <Banner tone="red" title="LOOKUP FAILED" body={lookup.message} />}
+      {lookup.status === "error" && (
+        <Banner tone="red" title="LOOKUP FAILED" body={lookup.message} />
+      )}
 
       {lookup.status === "found" && (
         <div className="space-y-4">
@@ -159,17 +164,29 @@ export default function CheckInPanel({ eventId, organizer, status, tierNames }: 
             </div>
           </div>
 
-          {result?.kind === "admitted" && <Banner tone="green" title="ADMITTED" body="Ticket checked in." />}
+          {result?.kind === "admitted" && (
+            <Banner tone="green" title="ADMITTED" body="Ticket checked in." />
+          )}
           {result?.kind === "already-used" && (
             <Banner tone="amber" title="ALREADY USED" body="This ticket was already checked in." />
           )}
-          {result?.kind === "error" && <Banner tone="red" title="CHECK-IN FAILED" body={result.message} />}
+          {result?.kind === "error" && (
+            <Banner tone="red" title="CHECK-IN FAILED" body={result.message} />
+          )}
 
           {!result &&
             (lookup.ticket.refunded ? (
-              <Banner tone="amber" title="REFUNDED" body="This ticket's event was cancelled and refunded." />
+              <Banner
+                tone="amber"
+                title="REFUNDED"
+                body="This ticket's event was cancelled and refunded."
+              />
             ) : lookup.ticket.redeemed ? (
-              <Banner tone="amber" title="ALREADY USED" body="This ticket has already been checked in." />
+              <Banner
+                tone="amber"
+                title="ALREADY USED"
+                body="This ticket has already been checked in."
+              />
             ) : null)}
 
           {!lookup.ticket.redeemed && !lookup.ticket.refunded && result?.kind !== "admitted" && (

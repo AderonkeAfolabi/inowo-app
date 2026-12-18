@@ -46,9 +46,7 @@ export default async function StatusPage() {
           <div className="flex items-center gap-3 mb-2">
             <span
               aria-hidden="true"
-              className={`h-3 w-3 rounded-full ${
-                operational ? "bg-emerald-500" : "bg-red-500"
-              }`}
+              className={`h-3 w-3 rounded-full ${operational ? "bg-emerald-500" : "bg-red-500"}`}
             />
             <span className="text-lg font-semibold">
               {operational ? "Operational" : "Unavailable"}
@@ -81,9 +79,7 @@ export default async function StatusPage() {
                 <Stat label="Hit rate" value={cacheHitRate(health.rpcCache)} />
                 <Stat label="Entries" value={String(health.rpcCache.size)} />
               </dl>
-              <p className="text-xs text-slate-600 mt-4">
-                Cache TTL: {health.rpcCache.ttlMs} ms
-              </p>
+              <p className="text-xs text-slate-600 mt-4">Cache TTL: {health.rpcCache.ttlMs} ms</p>
             </section>
           </>
         )}

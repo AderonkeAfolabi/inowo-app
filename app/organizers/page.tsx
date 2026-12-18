@@ -22,15 +22,11 @@ export default async function OrganizersPage() {
       <Nav />
 
       <div className="max-w-5xl mx-auto px-6 py-16">
-        <Breadcrumbs
-          items={[{ label: "Home", href: "/" }, { label: "Organizers" }]}
-        />
+        <Breadcrumbs items={[{ label: "Home", href: "/" }, { label: "Organizers" }]} />
 
         <header className="mb-10">
           <h1 className="text-4xl font-bold mb-3">Organizers</h1>
-          <p className="text-slate-400">
-            Every address that has created an event on Inowo.
-          </p>
+          <p className="text-slate-400">Every address that has created an event on Inowo.</p>
         </header>
 
         {organizers.length === 0 ? (

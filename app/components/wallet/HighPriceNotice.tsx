@@ -22,8 +22,8 @@ export default function HighPriceNotice({
       className="rounded-lg border border-amber-500/40 bg-amber-500/10 p-3 text-sm space-y-2"
     >
       <p className="text-amber-200">
-        {subject} is above {HIGH_PRICE_THRESHOLD_USDC.toLocaleString("en-US")}{" "}
-        USDC. Check the decimal point (5000 vs 50.00) — is this intentional?
+        {subject} is above {HIGH_PRICE_THRESHOLD_USDC.toLocaleString("en-US")} USDC. Check the
+        decimal point (5000 vs 50.00) — is this intentional?
       </p>
       <div className="flex gap-2">
         <button

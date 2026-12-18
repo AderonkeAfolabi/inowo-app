@@ -11,9 +11,12 @@ describe("date formatters", () => {
     ["2024-01-01T10:00:00.000Z", "2 hours ago"],
     ["2023-12-29T12:00:00.000Z", "3 days ago"],
   ])("formats relative time", (date, expected) =>
-    expect(formatRelativeTime(date, Date.parse("2024-01-01T12:00:00.000Z"))).toBe(expected));
+    expect(formatRelativeTime(date, Date.parse("2024-01-01T12:00:00.000Z"))).toBe(expected)
+  );
   it("supports future dates and invalid input", () => {
-    expect(formatRelativeTime("2024-01-01T12:01:00.000Z", Date.parse("2024-01-01T12:00:00.000Z"))).toBe("in 1 minute");
+    expect(
+      formatRelativeTime("2024-01-01T12:01:00.000Z", Date.parse("2024-01-01T12:00:00.000Z"))
+    ).toBe("in 1 minute");
     expect(formatRelativeTime("invalid")).toBe("Unknown time");
   });
 });

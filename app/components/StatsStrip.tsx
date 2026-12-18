@@ -19,16 +19,26 @@ export default function StatsStrip({ initialStats }: { initialStats: PlatformSta
       }
     };
     const timer = window.setInterval(refresh, 60_000);
-    return () => { active = false; window.clearInterval(timer); };
+    return () => {
+      active = false;
+      window.clearInterval(timer);
+    };
   }, []);
   if (stats.total_events === 0) return null;
   const stat = (label: string, value: string) => (
-    <span><span className="font-mono font-semibold text-white">{value}</span>{" "}
-      <span className="text-slate-500">{label}</span></span>
+    <span>
+      <span className="font-mono font-semibold text-white">{value}</span>{" "}
+      <span className="text-slate-500">{label}</span>
+    </span>
   );
-  return <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4 mb-10 text-sm" aria-live="polite">
-    {stat("events", String(stats.total_events))}
-    {stat("raised", formatUsdc(BigInt(stats.total_sponsored) + BigInt(stats.total_ticket_sales)))}
-    {stat("released", formatUsdc(stats.total_released))}
-  </div>;
+  return (
+    <div
+      className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4 mb-10 text-sm"
+      aria-live="polite"
+    >
+      {stat("events", String(stats.total_events))}
+      {stat("raised", formatUsdc(BigInt(stats.total_sponsored) + BigInt(stats.total_ticket_sales)))}
+      {stat("released", formatUsdc(stats.total_released))}
+    </div>
+  );
 }

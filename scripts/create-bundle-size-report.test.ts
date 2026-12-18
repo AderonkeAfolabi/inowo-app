@@ -16,12 +16,12 @@ describe("bundle size report", () => {
           "┌ ○ /                           1 kB        101 kB",
           "└ ƒ /events/[id]                2 kB        102 kB",
           "+ First Load JS shared by all  100 kB",
-        ].join("\n"),
+        ].join("\n")
       );
       const report = spawnSync(
         process.execPath,
         ["scripts/create-bundle-size-report.mjs", buildLog],
-        { cwd: process.cwd(), encoding: "utf8" },
+        { cwd: process.cwd(), encoding: "utf8" }
       );
 
       expect(report.status).toBe(0);

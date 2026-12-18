@@ -22,11 +22,15 @@ for (const dir of routes) {
   const route = relative(root, dir).replaceAll("\\", "/") || ".";
   if (EXCEPTIONS.has(route)) continue;
   for (const file of ["loading.tsx", "error.tsx"]) {
-    if (!existsSync(join(dir, file))) missing.push(`app/${route === "." ? "" : route + "/"}${file}`);
+    if (!existsSync(join(dir, file)))
+      missing.push(`app/${route === "." ? "" : route + "/"}${file}`);
   }
 }
 if (missing.length) {
   console.error("Missing route boundaries:");
   missing.forEach((file) => console.error(`  - ${file}`));
   process.exitCode = 1;
-} else process.stdout.write(`Route boundary check passed (${routes.length} routes; ${EXCEPTIONS.size} documented exceptions).\n`);
+} else
+  process.stdout.write(
+    `Route boundary check passed (${routes.length} routes; ${EXCEPTIONS.size} documented exceptions).\n`
+  );

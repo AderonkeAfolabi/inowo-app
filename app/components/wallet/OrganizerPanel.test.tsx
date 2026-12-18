@@ -4,7 +4,10 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import OrganizerPanel, { AddTierForm, EditEventDetailsForm } from "./OrganizerPanel";
 
 vi.mock("./WalletProvider", () => ({
-  useWallet: () => ({ address: "GC7ULAOVNNIP5VP5LRMXXOOIP34IK2I7JN55Z6KVCQYWQ753ZKJRQDWE", sign: vi.fn() }),
+  useWallet: () => ({
+    address: "GC7ULAOVNNIP5VP5LRMXXOOIP34IK2I7JN55Z6KVCQYWQ753ZKJRQDWE",
+    sign: vi.fn(),
+  }),
 }));
 vi.mock("./useTransaction", () => ({
   useTransaction: () => ({ busy: false, outcome: null, run: vi.fn(async () => true) }),
@@ -25,7 +28,15 @@ function fillForm(price: string) {
 
 const ORGANIZER = "GC7ULAOVNNIP5VP5LRMXXOOIP34IK2I7JN55Z6KVCQYWQ753ZKJRQDWE";
 
-function renderPanel(budgetLines: { id: number; recipient: string; amount: string; purpose: string; released: string }[] = []) {
+function renderPanel(
+  budgetLines: {
+    id: number;
+    recipient: string;
+    amount: string;
+    purpose: string;
+    released: string;
+  }[] = []
+) {
   return render(
     <OrganizerPanel
       eventId={1}
@@ -68,13 +79,15 @@ describe("OrganizerPanel", () => {
       { id: 1, recipient: ORGANIZER, amount: "10000000", purpose: "Venue", released: "0" },
     ]);
     fireEvent.change(screen.getByLabelText("Recipient address"), { target: { value: ORGANIZER } });
-    fireEvent.change(screen.getByLabelText("Amount (USDC)"), { target: { value: "10" } });
+    fireEvent.change(screen.getByLabelText("Amount (USDC)"), { target: { value: "1" } });
     fireEvent.change(screen.getByLabelText("What is this for?"), { target: { value: "Sound" } });
 
     expect(screen.getByText("This uses all remaining funding-goal headroom.")).toBeTruthy();
-    expect((screen.getByRole("button", { name: "Add budget line" }) as HTMLButtonElement).disabled).toBe(false);
+    expect(
+      (screen.getByRole("button", { name: "Add budget line" }) as HTMLButtonElement).disabled
+    ).toBe(false);
 
-    fireEvent.change(screen.getByLabelText("Amount (USDC)"), { target: { value: "9" } });
+    fireEvent.change(screen.getByLabelText("Amount (USDC)"), { target: { value: "0.9" } });
     expect(screen.queryByText("This uses all remaining funding-goal headroom.")).toBeNull();
   });
 

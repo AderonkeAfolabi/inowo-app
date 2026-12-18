@@ -61,8 +61,8 @@ export default function ConsentBanner() {
     >
       <div className="max-w-6xl mx-auto flex flex-col sm:flex-row items-start sm:items-center justify-between gap-4">
         <p className="text-sm text-slate-300">
-          We may add privacy-friendly analytics later. Choose whether to allow
-          it — nothing is tracked yet.
+          We may add privacy-friendly analytics later. Choose whether to allow it — nothing is
+          tracked yet.
         </p>
         <div className="flex shrink-0 gap-3">
           <button

@@ -95,9 +95,7 @@ export function WalletProvider({ children }: { children: React.ReactNode }) {
   );
 
   return (
-    <WalletContext.Provider
-      value={{ address, connecting, error, connect, disconnect, sign }}
-    >
+    <WalletContext.Provider value={{ address, connecting, error, connect, disconnect, sign }}>
       {children}
     </WalletContext.Provider>
   );

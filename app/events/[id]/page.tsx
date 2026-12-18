@@ -11,7 +11,13 @@ import AddressLink from "../../components/AddressLink";
 import EventActions from "../../components/wallet/EventActions";
 import OrganizerPanel from "../../components/wallet/OrganizerPanel";
 import { api, ApiError } from "../../lib/api";
-import { formatDate, formatDateTimeFromUnix, formatUsdc, percent, shortHash } from "../../lib/format";
+import {
+  formatDate,
+  formatDateTimeFromUnix,
+  formatUsdc,
+  percent,
+  shortHash,
+} from "../../lib/format";
 import type { InowoEvent } from "../../lib/types";
 
 interface Props {
@@ -87,9 +93,7 @@ export default async function EventDetailPage({ params }: Props) {
           <p className="text-slate-400 mb-4">
             {event.venue} · {formatDateTimeFromUnix(event.date_unix)}
           </p>
-          <p className="text-slate-300 max-w-3xl leading-relaxed mb-4">
-            {event.description}
-          </p>
+          <p className="text-slate-300 max-w-3xl leading-relaxed mb-4">{event.description}</p>
           <p className="text-sm text-slate-500">
             Organized by <AddressLink address={event.organizer} />
             {" · "}
@@ -104,9 +108,8 @@ export default async function EventDetailPage({ params }: Props) {
 
         {event.status === "Cancelled" && (
           <div className="mb-10 bg-red-500/10 border border-red-500/20 rounded-xl p-5 text-sm text-red-200">
-            This event was cancelled. Every sponsor and ticket holder can claim
-            a full refund from the contract — no funds can be released to
-            anyone else.
+            This event was cancelled. Every sponsor and ticket holder can claim a full refund from
+            the contract — no funds can be released to anyone else.
           </div>
         )}
 
@@ -129,9 +132,7 @@ export default async function EventDetailPage({ params }: Props) {
                           {soldOut && " · Sold out"}
                         </p>
                       </div>
-                      <p className="font-mono text-violet-300">
-                        {formatUsdc(tier.price)}
-                      </p>
+                      <p className="font-mono text-violet-300">{formatUsdc(tier.price)}</p>
                     </div>
                   );
                 })}
@@ -210,9 +211,7 @@ export default async function EventDetailPage({ params }: Props) {
                     <li key={p.id} className="p-4 text-sm">
                       <div className="flex justify-between gap-4 mb-1">
                         <span className="font-medium">{p.memo}</span>
-                        <span className="font-mono shrink-0">
-                          {formatUsdc(p.amount)}
-                        </span>
+                        <span className="font-mono shrink-0">{formatUsdc(p.amount)}</span>
                       </div>
                       <div className="flex justify-between gap-4 text-slate-500">
                         <span>
@@ -222,7 +221,8 @@ export default async function EventDetailPage({ params }: Props) {
                       </div>
                       {p.receipt_hash && (
                         <div className="mt-2 text-xs text-slate-500 font-mono">
-                          Receipt: {p.receipt_uri ? (
+                          Receipt:{" "}
+                          {p.receipt_uri ? (
                             <a
                               href={p.receipt_uri}
                               target="_blank"
@@ -267,9 +267,7 @@ export default async function EventDetailPage({ params }: Props) {
             />
             <div className="bg-slate-900 border border-white/10 rounded-xl p-6">
               <p className="text-sm text-slate-400 mb-1">In escrow</p>
-              <p className="text-3xl font-bold mb-4">
-                {formatUsdc(balance.balance)}
-              </p>
+              <p className="text-3xl font-bold mb-4">{formatUsdc(balance.balance)}</p>
               <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden mb-2">
                 <div
                   className="h-full bg-violet-500 rounded-full"
@@ -286,15 +284,13 @@ export default async function EventDetailPage({ params }: Props) {
                 </div>
                 <div className="flex justify-between">
                   <dt className="text-slate-400">Released</dt>
-                  <dd className="font-mono">
-                    {formatUsdc(balance.total_released)}
-                  </dd>
+                  <dd className="font-mono">{formatUsdc(balance.total_released)}</dd>
                 </div>
               </dl>
             </div>
             <p className="text-xs text-slate-600 leading-relaxed">
-              All figures are read live from the Inowo contract on Stellar
-              testnet. Click any address to verify it on Stellar Expert.
+              All figures are read live from the Inowo contract on Stellar testnet. Click any
+              address to verify it on Stellar Expert.
             </p>
           </aside>
         </div>
