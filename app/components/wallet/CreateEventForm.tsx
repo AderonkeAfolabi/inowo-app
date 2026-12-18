@@ -12,6 +12,13 @@ import { useWallet } from "./WalletProvider";
 const MAX_TIERS = 10;
 const U32_MAX = 0xffff_ffff;
 
+/**
+ * Dates must stay in the future until the transaction lands, not just when
+ * the form is submitted: signing in the wallet and ledger inclusion take time,
+ * and the contract rejects a funding deadline that has already passed.
+ */
+const MIN_LEAD_MINUTES = 5;
+
 interface TierDraft {
   name: string;
   price: string;
@@ -43,12 +50,20 @@ function validate(form: {
 
   const dateMs = Date.parse(form.date);
   if (Number.isNaN(dateMs)) return { ok: false, error: "Choose a date and time." };
-  if (dateMs <= Date.now()) return { ok: false, error: "The event date must be in the future." };
+  const earliestMs = Date.now() + MIN_LEAD_MINUTES * 60_000;
+  if (dateMs < earliestMs)
+    return {
+      ok: false,
+      error: `The event date must be at least ${MIN_LEAD_MINUTES} minutes from now.`,
+    };
 
   const deadlineMs = Date.parse(form.deadline);
   if (Number.isNaN(deadlineMs)) return { ok: false, error: "Choose a funding deadline." };
-  if (deadlineMs <= Date.now())
-    return { ok: false, error: "The funding deadline must be in the future." };
+  if (deadlineMs < earliestMs)
+    return {
+      ok: false,
+      error: `The funding deadline must be at least ${MIN_LEAD_MINUTES} minutes from now.`,
+    };
   if (deadlineMs > dateMs)
     return {
       ok: false,

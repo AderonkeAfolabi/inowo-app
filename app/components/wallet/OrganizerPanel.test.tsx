@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+import { inowo } from "../../lib/contract";
 import OrganizerPanel, { AddTierForm, EditEventDetailsForm } from "./OrganizerPanel";
 
 vi.mock("./WalletProvider", () => ({
@@ -14,7 +15,10 @@ vi.mock("./useTransaction", () => ({
   TxOutcome: () => null,
 }));
 
-afterEach(cleanup);
+afterEach(() => {
+  cleanup();
+  vi.restoreAllMocks();
+});
 
 function fillForm(price: string) {
   const onSubmit = vi.fn().mockResolvedValue(true);
@@ -137,5 +141,49 @@ describe("EditEventDetailsForm", () => {
     expect(save.disabled).toBe(true);
     fireEvent.change(screen.getByLabelText("Venue"), { target: { value: "Lagos" } });
     expect(save.disabled).toBe(false);
+  });
+});
+
+describe("Copy sponsor addresses", () => {
+  function stubClipboard() {
+    const writeText = vi.fn().mockResolvedValue(undefined);
+    Object.defineProperty(navigator, "clipboard", { value: { writeText }, configurable: true });
+    return writeText;
+  }
+  const copyButton = () => screen.getByRole("button", { name: "Copy sponsor addresses" });
+
+  it("copies every distinct sponsor address, one per line", async () => {
+    const writeText = stubClipboard();
+    vi.spyOn(inowo, "sponsorAddresses").mockResolvedValue(["GA", "GB"]);
+    renderPanel();
+
+    fireEvent.click(copyButton());
+
+    expect((await screen.findByText("Copied 2 sponsor addresses.")).getAttribute("role")).toBe(
+      "status"
+    );
+    expect(inowo.sponsorAddresses).toHaveBeenCalledWith(1);
+    expect(writeText).toHaveBeenCalledWith("GA\nGB");
+  });
+
+  it("says so instead of copying an empty list", async () => {
+    const writeText = stubClipboard();
+    vi.spyOn(inowo, "sponsorAddresses").mockResolvedValue([]);
+    renderPanel();
+
+    fireEvent.click(copyButton());
+
+    expect(await screen.findByText("This event has no sponsors yet.")).toBeTruthy();
+    expect(writeText).not.toHaveBeenCalled();
+  });
+
+  it("reports a failed read or clipboard write", async () => {
+    stubClipboard();
+    vi.spyOn(inowo, "sponsorAddresses").mockRejectedValue(new Error("rpc down"));
+    renderPanel();
+
+    fireEvent.click(copyButton());
+
+    expect(await screen.findByText(/couldn.t copy the sponsor addresses/i)).toBeTruthy();
   });
 });
