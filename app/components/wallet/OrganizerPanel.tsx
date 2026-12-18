@@ -564,7 +564,7 @@ function EditTierForm({
   );
 }
 
-function AddTierForm({
+export function AddTierForm({
   busy,
   onSubmit,
 }: {

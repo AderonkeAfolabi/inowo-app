@@ -1,15 +1,50 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const DISMISSED_KEY = "inowo-testnet-banner-dismissed";
 
-export default function TestnetBanner() {
-  const [visible, setVisible] = useState(false);
+const listeners = new Set<() => void>();
+let cachedDismissed: boolean | undefined;
 
-  useEffect(() => {
-    setVisible(sessionStorage.getItem(DISMISSED_KEY) !== "true");
-  }, []);
+function isDismissed(): boolean {
+  if (cachedDismissed === undefined) {
+    try {
+      cachedDismissed = sessionStorage.getItem(DISMISSED_KEY) === "true";
+    } catch {
+      cachedDismissed = false;
+    }
+  }
+  return cachedDismissed;
+}
+
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function getSnapshot() {
+  return !isDismissed();
+}
+
+function getServerSnapshot() {
+  return false;
+}
+
+function dismiss() {
+  try {
+    sessionStorage.setItem(DISMISSED_KEY, "true");
+  } catch {
+    // Session storage may be unavailable; still dismiss for this view.
+  }
+  cachedDismissed = true;
+  listeners.forEach((listener) => listener());
+}
+
+export default function TestnetBanner() {
+  const visible = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   if (!visible) return null;
 
@@ -18,10 +53,7 @@ export default function TestnetBanner() {
       <span>Testnet deployment — no real funds are involved.</span>{" "}
       <button
         type="button"
-        onClick={() => {
-          sessionStorage.setItem(DISMISSED_KEY, "true");
-          setVisible(false);
-        }}
+        onClick={dismiss}
         className="ml-2 underline underline-offset-2 hover:text-white"
       >
         Dismiss for this session

@@ -218,7 +218,7 @@ export default function MyTickets() {
   );
 }
 
-function TransferForm({
+export function TransferForm({
   busy,
   currentAddress,
   onCancel,
@@ -299,7 +299,7 @@ function TransferForm({
   );
 }
 
-function StatusPill({ ticket, eventStatus }: { ticket: EventTicket; eventStatus: EventStatus }) {
+export function StatusPill({ ticket, eventStatus }: { ticket: EventTicket; eventStatus: EventStatus }) {
   if (ticket.refunded) return <Pill tone="amber">Refunded</Pill>;
   if (eventStatus === "Cancelled") return <Pill tone="amber">Refund available</Pill>;
   if (ticket.redeemed) return <Pill tone="slate">Checked in</Pill>;

@@ -1,10 +1,13 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useSyncExternalStore } from "react";
 
 const STORAGE_KEY = "inowo-analytics-consent";
 
 type Choice = "accepted" | "declined";
+
+const listeners = new Set<() => void>();
+let cachedChoice: Choice | null | undefined;
 
 function readChoice(): Choice | null {
   try {
@@ -15,12 +18,28 @@ function readChoice(): Choice | null {
   }
 }
 
-export default function ConsentBanner() {
-  const [visible, setVisible] = useState(false);
+function getChoice(): Choice | null {
+  if (cachedChoice === undefined) cachedChoice = readChoice();
+  return cachedChoice;
+}
 
-  useEffect(() => {
-    setVisible(readChoice() === null);
-  }, []);
+function subscribe(listener: () => void) {
+  listeners.add(listener);
+  return () => {
+    listeners.delete(listener);
+  };
+}
+
+function getSnapshot() {
+  return getChoice() === null;
+}
+
+function getServerSnapshot() {
+  return false;
+}
+
+export default function ConsentBanner() {
+  const visible = useSyncExternalStore(subscribe, getSnapshot, getServerSnapshot);
 
   function record(choice: Choice) {
     try {
@@ -28,7 +47,8 @@ export default function ConsentBanner() {
     } catch {
       // Storage may be unavailable; the banner is still dismissed for this view.
     }
-    setVisible(false);
+    cachedChoice = choice;
+    listeners.forEach((listener) => listener());
   }
 
   if (!visible) return null;
