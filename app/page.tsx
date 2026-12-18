@@ -2,14 +2,13 @@ import Link from "next/link";
 import { connection } from "next/server";
 import Nav from "./components/Nav";
 import { api } from "./lib/api";
-import { formatUsdc } from "./lib/format";
-import type { PlatformStats } from "./lib/types";
+import StatsStrip from "./components/StatsStrip";
 
 const apiDocsUrl = `${(process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:3001").replace(/\/+$/, "")}/docs`;
 
 export default async function Home() {
   await connection();
-  const stats = await api.stats().catch<PlatformStats | null>(() => null);
+  const stats = await api.stats().catch(() => null);
 
   return (
     <div className="min-h-screen bg-slate-950 text-white">
@@ -30,18 +29,7 @@ export default async function Home() {
           open to anyone. No hidden ledgers. No closed books.
         </p>
 
-        {stats && stats.total_events > 0 && (
-          <div className="flex flex-wrap items-center justify-center gap-x-10 gap-y-4 mb-10 text-sm">
-            <Stat label="events" value={String(stats.total_events)} />
-            <Stat
-              label="raised"
-              value={formatUsdc(
-                BigInt(stats.total_sponsored) + BigInt(stats.total_ticket_sales)
-              )}
-            />
-            <Stat label="released" value={formatUsdc(stats.total_released)} />
-          </div>
-        )}
+        {stats && <StatsStrip initialStats={stats} />}
 
         <div className="flex flex-col sm:flex-row gap-4 justify-center">
           <Link
@@ -152,14 +140,6 @@ export default async function Home() {
   );
 }
 
-function Stat({ label, value }: { label: string; value: string }) {
-  return (
-    <span>
-      <span className="font-mono font-semibold text-white">{value}</span>{" "}
-      <span className="text-slate-500">{label}</span>
-    </span>
-  );
-}
 
 const features = [
   {

@@ -5,7 +5,7 @@ import Nav from "../components/Nav";
 import AddressLink from "../components/AddressLink";
 import { api } from "../lib/api";
 import { txUrl } from "../lib/contract";
-import { formatDateTime, formatUsdc, shortHash } from "../lib/format";
+import { formatDateTime, formatRelativeTime, formatUsdc, shortHash } from "../lib/format";
 import type { FeedEventType, FeedItem } from "../lib/types";
 
 export const metadata: Metadata = {
@@ -117,7 +117,7 @@ function FeedRow({ item, eventName }: { item: FeedItem; eventName: string }) {
           )}
         </p>
         <p className="text-slate-500 text-xs mt-1">
-          {formatDateTime(item.timestamp)} ·{" "}
+          {formatDateTime(item.timestamp)} · {formatRelativeTime(item.timestamp)} ·{" "}
           <a
             href={txUrl(item.tx_hash)}
             target="_blank"
