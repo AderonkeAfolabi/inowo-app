@@ -16,6 +16,12 @@ export default function Nav() {
             Events
           </Link>
           <Link
+            href="/organizers"
+            className="text-sm text-slate-400 hover:text-white transition-colors"
+          >
+            Organizers
+          </Link>
+          <Link
             href="/dashboard"
             className="text-sm text-slate-400 hover:text-white transition-colors"
           >

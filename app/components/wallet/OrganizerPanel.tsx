@@ -12,7 +12,9 @@ import {
   parseUsdc,
 } from "../../lib/contract";
 import { formatUsdc } from "../../lib/format";
+import { isHighPrice } from "../../lib/pricing";
 import type { BudgetLine, EventStatus, Payout, TicketTier } from "../../lib/types";
+import HighPriceNotice from "./HighPriceNotice";
 import { buttonClass, inputClass, panelClass } from "./styles";
 import { TxOutcome, useTransaction } from "./useTransaction";
 import { useWallet } from "./WalletProvider";
@@ -402,7 +404,13 @@ function EditEventDetailsForm({
         />
       </Field>
 
-      <Field id="edit-description" label="Description" error={null}>
+      <Field
+        id="edit-description"
+        label="Description"
+        error={null}
+        // Soft guidance only: no byte limit on descriptions is enforced by this app.
+        hint={`${Array.from(description).length} characters · ${memoBytes(description)} bytes`}
+      >
         <textarea
           id="edit-description"
           rows={3}
@@ -514,6 +522,7 @@ function EditTierForm({
   const [name, setName] = useState(initialName);
   const [priceInput, setPriceInput] = useState(() => stroopsToDecimalString(initialPrice));
   const [supplyCapInput, setSupplyCapInput] = useState(String(initialSupplyCap));
+  const [confirmHigh, setConfirmHigh] = useState(false);
 
   const price = parseUsdc(priceInput);
   const supplyCap = /^\d+$/.test(supplyCapInput) ? Number(supplyCapInput) : null;
@@ -524,7 +533,12 @@ function EditTierForm({
     <form
       onSubmit={(e) => {
         e.preventDefault();
-        if (valid) onSubmit(name.trim(), price, supplyCap);
+        if (!valid) return;
+        if (!confirmHigh && isHighPrice(price)) {
+          setConfirmHigh(true);
+          return;
+        }
+        onSubmit(name.trim(), price, supplyCap);
       }}
       className="space-y-2 bg-slate-950 border border-white/10 rounded-lg p-3"
     >
@@ -535,10 +549,21 @@ function EditTierForm({
         <input
           inputMode="decimal"
           value={priceInput}
-          onChange={(e) => setPriceInput(e.target.value)}
+          onChange={(e) => {
+            setPriceInput(e.target.value);
+            setConfirmHigh(false);
+          }}
           className={inputClass}
         />
       </Field>
+      {confirmHigh && price !== null && (
+        <HighPriceNotice
+          onConfirm={() => {
+            if (valid) onSubmit(name.trim(), price, supplyCap);
+          }}
+          onEdit={() => setConfirmHigh(false)}
+        />
+      )}
       <Field id="tier-cap" label="Supply cap" error={null}>
         <input
           inputMode="numeric"
@@ -574,6 +599,7 @@ function AddTierForm({
   const [name, setName] = useState("");
   const [priceInput, setPriceInput] = useState("");
   const [supplyCapInput, setSupplyCapInput] = useState("");
+  const [confirmHigh, setConfirmHigh] = useState(false);
 
   const price = parseUsdc(priceInput);
   const supplyCap = /^\d+$/.test(supplyCapInput) ? Number(supplyCapInput) : null;
@@ -585,10 +611,15 @@ function AddTierForm({
       onSubmit={async (e) => {
         e.preventDefault();
         if (!valid) return;
+        if (!confirmHigh && isHighPrice(price)) {
+          setConfirmHigh(true);
+          return;
+        }
         if (await onSubmit(name.trim(), price, supplyCap)) {
           setName("");
           setPriceInput("");
           setSupplyCapInput("");
+          setConfirmHigh(false);
         }
       }}
       className="space-y-3 pb-3 border-b border-white/10"
@@ -614,10 +645,28 @@ function AddTierForm({
           inputMode="decimal"
           placeholder="e.g. 5"
           value={priceInput}
-          onChange={(e) => setPriceInput(e.target.value)}
+          onChange={(e) => {
+            setPriceInput(e.target.value);
+            setConfirmHigh(false);
+          }}
           className={inputClass}
         />
       </Field>
+
+      {confirmHigh && price !== null && (
+        <HighPriceNotice
+          onConfirm={async () => {
+            if (!valid) return;
+            if (await onSubmit(name.trim(), price, supplyCap)) {
+              setName("");
+              setPriceInput("");
+              setSupplyCapInput("");
+              setConfirmHigh(false);
+            }
+          }}
+          onEdit={() => setConfirmHigh(false)}
+        />
+      )}
 
       <Field id="new-tier-cap" label="Supply cap" error={null}>
         <input
