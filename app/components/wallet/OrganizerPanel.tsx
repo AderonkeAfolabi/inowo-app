@@ -112,6 +112,8 @@ export default function OrganizerPanel({
         </Link>
       </div>
 
+      <CopySponsorsButton eventId={eventId} />
+
       {status === "Active" && balance === "0" && (
         <>
           {editingDetails ? (
@@ -272,6 +274,48 @@ export default function OrganizerPanel({
       )}
 
       <TxOutcome outcome={outcome} />
+    </div>
+  );
+}
+
+/** Copies each distinct sponsor address, one per line, for thanking or following up. */
+function CopySponsorsButton({ eventId }: { eventId: number }) {
+  const [busy, setBusy] = useState(false);
+  const [note, setNote] = useState<{ ok: boolean; text: string } | null>(null);
+
+  async function copy() {
+    setBusy(true);
+    setNote(null);
+    try {
+      const sponsors = await inowo.sponsorAddresses(eventId);
+      if (sponsors.length === 0) {
+        setNote({ ok: false, text: "This event has no sponsors yet." });
+        return;
+      }
+      await navigator.clipboard.writeText(sponsors.join("\n"));
+      const noun = sponsors.length === 1 ? "address" : "addresses";
+      setNote({ ok: true, text: `Copied ${sponsors.length} sponsor ${noun}.` });
+    } catch {
+      setNote({ ok: false, text: "Couldn't copy the sponsor addresses. Please try again." });
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  return (
+    <div className="space-y-1">
+      <button
+        onClick={copy}
+        disabled={busy}
+        className="text-sm text-violet-400 hover:text-violet-300 disabled:opacity-50"
+      >
+        {busy ? "Copying…" : "Copy sponsor addresses"}
+      </button>
+      {note && (
+        <p role="status" className={`text-xs ${note.ok ? "text-emerald-400" : "text-slate-400"}`}>
+          {note.text}
+        </p>
+      )}
     </div>
   );
 }

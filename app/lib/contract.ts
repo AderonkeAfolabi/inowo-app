@@ -18,6 +18,18 @@ export const RPC_URL =
   process.env.NEXT_PUBLIC_STELLAR_RPC_URL ?? "https://soroban-testnet.stellar.org";
 export const NETWORK_PASSPHRASE = process.env.NEXT_PUBLIC_NETWORK_PASSPHRASE ?? Networks.TESTNET;
 
+const NETWORK_LABELS: Record<string, string> = {
+  [Networks.PUBLIC]: "Mainnet",
+  [Networks.TESTNET]: "Testnet",
+  [Networks.FUTURENET]: "Futurenet",
+};
+
+/** Human name of the Stellar network a passphrase identifies. */
+export const networkLabel = (passphrase = NETWORK_PASSPHRASE) =>
+  NETWORK_LABELS[passphrase] ?? "Custom network";
+
+export const isMainnet = (passphrase = NETWORK_PASSPHRASE) => passphrase === Networks.PUBLIC;
+
 /** Signs a transaction envelope (base64 XDR) and returns the signed XDR. */
 export type Signer = (txXdr: string) => Promise<string>;
 
@@ -27,7 +39,7 @@ export interface InvokeResult {
 }
 
 const server = () => new rpc.Server(RPC_URL);
-const contract = () => new Contract(CONTRACT_ID);
+const contractAt = (id: string) => new Contract(id);
 
 const u32 = (n: number) => nativeToScVal(n, { type: "u32" });
 const i128 = (n: bigint) => nativeToScVal(n, { type: "i128" });
@@ -109,7 +121,7 @@ export async function invoke(
     fee: BASE_FEE,
     networkPassphrase: NETWORK_PASSPHRASE,
   })
-    .addOperation(contract().call(method, ...args))
+    .addOperation(contractAt(CONTRACT_ID).call(method, ...args))
     .setTimeout(60)
     .build();
 
@@ -134,14 +146,18 @@ export async function invoke(
 }
 
 /** Runs a read-only contract call through simulation. No signature needed. */
-async function read(method: string, args: xdr.ScVal[]): Promise<unknown> {
+async function read(
+  method: string,
+  args: xdr.ScVal[],
+  contractId: string = CONTRACT_ID
+): Promise<unknown> {
   // Simulation does not check the source account, so a placeholder works.
   const source = new Account("GCSOXELWBWKPQHSOUTEPGBUHR6W72V3ZCBO7DNBXRSEXZ3UN54CGVESY", "0");
   const tx = new TransactionBuilder(source, {
     fee: BASE_FEE,
     networkPassphrase: NETWORK_PASSPHRASE,
   })
-    .addOperation(contract().call(method, ...args))
+    .addOperation(contractAt(contractId).call(method, ...args))
     .setTimeout(30)
     .build();
 
@@ -152,7 +168,47 @@ async function read(method: string, args: xdr.ScVal[]): Promise<unknown> {
   return sim.result ? scValToNative(sim.result.retval) : undefined;
 }
 
+/** Mirrors MAX_SPONSORSHIP_PAGE in the contract: the most `get_sponsorships` returns per call. */
+const SPONSORSHIP_PAGE_SIZE = 50;
+
+/** Distinct sponsors, in order of their first contribution. O(n) time and space. */
+export const distinctSponsors = (sponsorships: { sponsor: string }[]): string[] => [
+  ...new Set(sponsorships.map((s) => s.sponsor)),
+];
+
+// The USDC token is fixed at deployment, so it is looked up once per page load.
+let usdcToken: Promise<string> | undefined;
+const loadUsdcToken = () =>
+  (usdcToken ??= (read("get_token", []) as Promise<string>).catch((err) => {
+    usdcToken = undefined;
+    throw err;
+  }));
+
 export const inowo = {
+  /** USDC (stroops) held by `owner`, read from the token contract Inowo settles in. */
+  walletBalance: async (owner: string): Promise<bigint> =>
+    BigInt((await read("balance", [address(owner)], await loadUsdcToken())) as bigint),
+
+  /**
+   * Every distinct address that has sponsored `eventId`, in order of first
+   * contribution (a repeat sponsor appears once). Read from the contract rather
+   * than the API, whose bare list stops at 50. After one `sponsor_count` read,
+   * the ceil(n / 50) pages are fetched in parallel.
+   */
+  sponsorAddresses: async (eventId: number): Promise<string[]> => {
+    const count = Number(await read("sponsor_count", [u32(eventId)]));
+    const pages = await Promise.all(
+      Array.from({ length: Math.ceil(count / SPONSORSHIP_PAGE_SIZE) }, (_, i) =>
+        read("get_sponsorships", [
+          u32(eventId),
+          u32(i * SPONSORSHIP_PAGE_SIZE),
+          u32(SPONSORSHIP_PAGE_SIZE),
+        ]).then((page) => page as { sponsor: string }[])
+      )
+    );
+    return distinctSponsors(pages.flat());
+  },
+
   sponsorEvent: (sponsor: string, eventId: number, amount: bigint, sign: Signer) =>
     invoke(sponsor, "sponsor_event", [address(sponsor), u32(eventId), i128(amount)], sign),
 

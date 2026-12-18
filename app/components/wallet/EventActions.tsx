@@ -7,6 +7,7 @@ import type { EventStatus, TicketTier } from "../../lib/types";
 import ConnectButton from "./ConnectButton";
 import { buttonClass, inputClass, panelClass } from "./styles";
 import { TxOutcome, useTransaction } from "./useTransaction";
+import { useUsdcBalance } from "./useUsdcBalance";
 import { useWallet } from "./WalletProvider";
 
 interface Props {
@@ -31,6 +32,7 @@ export default function EventActions({
 }: Props) {
   const { address, sign } = useWallet();
   const { busy, outcome, run } = useTransaction();
+  const walletBalance = useUsdcBalance(address, outcome);
 
   // Date.now() is impure; a lazy useState initializer is the sanctioned
   // place to read it once rather than on every render.
@@ -74,6 +76,7 @@ export default function EventActions({
         <>
           <SponsorForm
             busy={busy}
+            walletBalance={walletBalance}
             remaining={BigInt(fundingGoal) - BigInt(balance)}
             onSubmit={(amount) =>
               run(
@@ -84,6 +87,7 @@ export default function EventActions({
           />
           <BuyTicketForm
             busy={busy}
+            walletBalance={walletBalance}
             tiers={tiers}
             remaining={BigInt(fundingGoal) - BigInt(balance)}
             onSubmit={(tierIndex) =>
@@ -140,21 +144,28 @@ function ExpireEventPanel({
 
 function SponsorForm({
   busy,
+  walletBalance,
   remaining,
   onSubmit,
 }: {
   busy: boolean;
+  /** Stroops of USDC in the connected wallet; null when unknown. */
+  walletBalance: bigint | null;
   /** Stroops still unfunded against the event's funding goal. */
   remaining: bigint;
   onSubmit: (amount: bigint) => void;
 }) {
   const [input, setInput] = useState("");
   const amount = parseUsdc(input);
-  const valid = amount !== null && amount > BigInt(0) && amount <= remaining;
-  const error =
-    amount !== null && amount > BigInt(0) && amount > remaining
+  const positive = amount !== null && amount > BigInt(0);
+  const error = !positive
+    ? null
+    : amount > remaining
       ? `Only ${formatUsdc(remaining)} is left of the funding goal.`
-      : null;
+      : walletBalance !== null && amount > walletBalance
+        ? `Your wallet holds ${formatUsdc(walletBalance)}, which is less than this amount.`
+        : null;
+  const valid = positive && error === null;
 
   if (remaining <= BigInt(0)) {
     return (
@@ -193,11 +204,14 @@ function SponsorForm({
 
 function BuyTicketForm({
   busy,
+  walletBalance,
   tiers,
   remaining,
   onSubmit,
 }: {
   busy: boolean;
+  /** Stroops of USDC in the connected wallet; null when unknown. */
+  walletBalance: bigint | null;
   tiers: TicketTier[];
   /** Stroops still unfunded against the event's funding goal. */
   remaining: bigint;
@@ -209,7 +223,9 @@ function BuyTicketForm({
   const tier = tiers[tierIndex];
   const soldOut = !tier || tier.tickets_sold >= tier.supply_cap;
   const overGoal = !!tier && !soldOut && BigInt(tier.price) > remaining;
-  const blocked = soldOut || overGoal;
+  const unaffordable =
+    !!tier && !soldOut && !overGoal && walletBalance !== null && BigInt(tier.price) > walletBalance;
+  const blocked = soldOut || overGoal || unaffordable;
 
   return (
     <form
@@ -244,6 +260,12 @@ function BuyTicketForm({
           Only {formatUsdc(remaining)} is left of the funding goal.
         </p>
       )}
+      {unaffordable && (
+        <p className="text-xs text-red-400">
+          This ticket costs {formatUsdc(tier.price)}, but your wallet holds{" "}
+          {formatUsdc(walletBalance)}.
+        </p>
+      )}
       <button type="submit" disabled={busy || blocked} className={buttonClass}>
         {busy
           ? "Waiting for confirmation…"
@@ -251,7 +273,9 @@ function BuyTicketForm({
             ? "Sold out"
             : overGoal
               ? "Over the funding goal"
-              : "Buy ticket"}
+              : unaffordable
+                ? "Insufficient USDC balance"
+                : "Buy ticket"}
       </button>
     </form>
   );

@@ -1,4 +1,5 @@
 import Link from "next/link";
+import { isMainnet, networkLabel } from "../lib/contract";
 import ConnectButton from "./wallet/ConnectButton";
 
 export default function Nav() {
@@ -54,6 +55,16 @@ export default function Nav() {
           >
             GitHub ↗
           </a>
+          <span
+            aria-label={`Network: ${networkLabel()}`}
+            className={`rounded-full border px-2.5 py-0.5 text-xs font-medium ${
+              isMainnet()
+                ? "border-emerald-400/30 bg-emerald-400/10 text-emerald-200"
+                : "border-amber-400/30 bg-amber-400/10 text-amber-100"
+            }`}
+          >
+            {networkLabel()}
+          </span>
           <ConnectButton />
         </div>
       </div>
