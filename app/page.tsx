@@ -38,6 +38,7 @@ export default async function Home() {
           >
             Explore Events
           </Link>
+          {/* This intentionally tracks the contract repository's default branch so the link always shows its latest source. */}
           <a
             href="https://github.com/inowo-labs/inowo-Contract"
             target="_blank"
@@ -104,6 +105,41 @@ export default async function Home() {
           >
             Contribute on GitHub ↗
           </a>
+        </div>
+      </section>
+
+      {/* Powered by */}
+      <section className="border-t border-white/10 px-6 py-10">
+        <div className="max-w-6xl mx-auto text-center">
+          <p className="text-xs uppercase tracking-widest text-slate-500 mb-5">
+            Powered by
+          </p>
+          <div className="flex flex-wrap items-center justify-center gap-x-8 gap-y-3 text-sm font-medium text-slate-300">
+            <a
+              href="https://stellar.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-violet-400 transition-colors"
+            >
+              Stellar ↗
+            </a>
+            <a
+              href="https://soroban.stellar.org"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-violet-400 transition-colors"
+            >
+              Soroban ↗
+            </a>
+            <a
+              href="https://www.freighter.app"
+              target="_blank"
+              rel="noopener noreferrer"
+              className="hover:text-violet-400 transition-colors"
+            >
+              Freighter ↗
+            </a>
+          </div>
         </div>
       </section>
 
