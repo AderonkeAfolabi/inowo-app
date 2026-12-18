@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import {
   MAX_MEMO_BYTES,
   MAX_RECEIPT_URI_BYTES,
@@ -68,6 +68,16 @@ export default function OrganizerPanel({
   const [pending, setPending] = useState<Pending>(null);
   const [editingDetails, setEditingDetails] = useState(false);
   const [editingTier, setEditingTier] = useState<number | null>(null);
+
+  useEffect(() => {
+    if (!pending || busy) return;
+    const closeOnEscape = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setPending(null);
+    };
+    window.addEventListener("keydown", closeOnEscape);
+    return () => window.removeEventListener("keydown", closeOnEscape);
+  }, [pending, busy]);
+
   // A removed line is zeroed, not deleted, so its id is never reused — filter
   // it out of every display; it never has anything left to release either.
   const publishedLines = budgetLines.filter((l) => l.amount !== "0");
@@ -768,6 +778,9 @@ function AddBudgetLineForm({
           className={inputClass}
         />
       </Field>
+      {amount !== null && amount > BigInt(0) && amount === remaining && (
+        <p className="text-xs text-sky-300">This uses all remaining funding-goal headroom.</p>
+      )}
 
       <Field
         id="line-purpose"
@@ -813,6 +826,11 @@ function BudgetLinesList({
               <span className="font-mono text-slate-400">
                 {formatUsdc(l.released)} / {formatUsdc(l.amount)}
               </span>
+              {BigInt(l.released) === BigInt(l.amount) && (
+                <span aria-label="Fully released" title="Fully released" className="text-emerald-400 font-semibold">
+                  ✓
+                </span>
+              )}
               {removable && (
                 <button
                   type="button"
