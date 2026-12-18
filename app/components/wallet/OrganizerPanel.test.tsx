@@ -1,7 +1,7 @@
 // @vitest-environment jsdom
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import OrganizerPanel, { AddTierForm } from "./OrganizerPanel";
+import OrganizerPanel, { AddTierForm, EditEventDetailsForm } from "./OrganizerPanel";
 
 vi.mock("./WalletProvider", () => ({
   useWallet: () => ({ address: "GC7ULAOVNNIP5VP5LRMXXOOIP34IK2I7JN55Z6KVCQYWQ753ZKJRQDWE", sign: vi.fn() }),
@@ -85,5 +85,44 @@ describe("OrganizerPanel", () => {
     ]);
 
     expect(screen.getAllByLabelText("Fully released")).toHaveLength(1);
+  });
+});
+
+describe("EditEventDetailsForm", () => {
+  function renderForm(name = "", description = "", venue = "") {
+    render(
+      <EditEventDetailsForm
+        initialName={name}
+        initialDescription={description}
+        initialVenue={venue}
+        busy={false}
+        onCancel={vi.fn()}
+        onSubmit={vi.fn().mockResolvedValue(true)}
+      />
+    );
+    return screen.getByRole("button", { name: "Save" }) as HTMLButtonElement;
+  }
+
+  it("disables Save when every field is empty", () => {
+    expect(renderForm().disabled).toBe(true);
+  });
+
+  it.each([
+    ["name", "Event name"],
+    ["description", "Description"],
+    ["venue", "Venue"],
+  ])("disables Save when only %s is blank", (_field, label) => {
+    const save = renderForm("Meetup", "Monthly meetup", "Lagos");
+    fireEvent.change(screen.getByLabelText(label), { target: { value: "   " } });
+    expect(save.disabled).toBe(true);
+  });
+
+  it("enables Save once all three fields have content", () => {
+    const save = renderForm();
+    fireEvent.change(screen.getByLabelText("Event name"), { target: { value: "Meetup" } });
+    fireEvent.change(screen.getByLabelText("Description"), { target: { value: "Monthly meetup" } });
+    expect(save.disabled).toBe(true);
+    fireEvent.change(screen.getByLabelText("Venue"), { target: { value: "Lagos" } });
+    expect(save.disabled).toBe(false);
   });
 });

@@ -363,7 +363,7 @@ function ReleaseForm({
   );
 }
 
-function EditEventDetailsForm({
+export function EditEventDetailsForm({
   initialName,
   initialDescription,
   initialVenue,
