@@ -8,7 +8,9 @@ import {
   parseUsdc,
   type TierInput,
 } from "../../lib/contract";
+import { isHighPrice } from "../../lib/pricing";
 import ConnectButton from "./ConnectButton";
+import HighPriceNotice from "./HighPriceNotice";
 import { buttonClass, inputClass } from "./styles";
 import { useWallet } from "./WalletProvider";
 
@@ -109,20 +111,40 @@ export default function CreateEventForm() {
   ]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
+  const [highPriceTiers, setHighPriceTiers] = useState<string[] | null>(null);
 
-  const updateTier = (index: number, patch: Partial<TierDraft>) =>
+  // Any edit to the form withdraws a pending high-price confirmation.
+  const updateTier = (index: number, patch: Partial<TierDraft>) => {
+    setHighPriceTiers(null);
     setTiers((current) =>
       current.map((t, i) => (i === index ? { ...t, ...patch } : t)),
     );
+  };
 
-  async function submit(e: React.FormEvent) {
+  function submit(e: React.FormEvent) {
     e.preventDefault();
+    void create(false);
+  }
+
+  async function create(priceConfirmed: boolean) {
     if (!address) return;
     const checked = validate({ name, description, venue, date, goal, deadline, tiers });
     if (!checked.ok) {
       setError(checked.error);
       return;
     }
+    if (!priceConfirmed) {
+      const high = checked.tiers
+        .map((t, i) => ({ t, label: t.name || `Tier ${i + 1}` }))
+        .filter(({ t }) => isHighPrice(t.price))
+        .map(({ label }) => label);
+      if (high.length > 0) {
+        setError(null);
+        setHighPriceTiers(high);
+        return;
+      }
+    }
+    setHighPriceTiers(null);
     setBusy(true);
     setError(null);
     try {
@@ -278,9 +300,10 @@ export default function CreateEventForm() {
             </Labeled>
             <button
               type="button"
-              onClick={() =>
-                setTiers((current) => current.filter((_, j) => j !== i))
-              }
+              onClick={() => {
+                setHighPriceTiers(null);
+                setTiers((current) => current.filter((_, j) => j !== i));
+              }}
               disabled={tiers.length === 1}
               aria-label={`Remove tier ${i + 1}`}
               className="h-[38px] px-3 text-slate-400 hover:text-red-400 disabled:opacity-30 disabled:hover:text-slate-400"
@@ -303,6 +326,14 @@ export default function CreateEventForm() {
         <p role="alert" className="text-sm text-red-400">
           {error}
         </p>
+      )}
+
+      {highPriceTiers && (
+        <HighPriceNotice
+          names={highPriceTiers}
+          onConfirm={() => void create(true)}
+          onEdit={() => setHighPriceTiers(null)}
+        />
       )}
 
       <div className="max-w-xs">
