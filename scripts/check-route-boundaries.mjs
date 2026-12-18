@@ -29,4 +29,4 @@ if (missing.length) {
   console.error("Missing route boundaries:");
   missing.forEach((file) => console.error(`  - ${file}`));
   process.exitCode = 1;
-} else console.log(`Route boundary check passed (${routes.length} routes; ${EXCEPTIONS.size} documented exceptions).`);
+} else process.stdout.write(`Route boundary check passed (${routes.length} routes; ${EXCEPTIONS.size} documented exceptions).\n`);
