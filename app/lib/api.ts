@@ -59,9 +59,7 @@ export const api = {
     ),
   /** Platform-wide feed of what's happened across every event, newest first. */
   activity: (opts?: { limit?: number; offset?: number }) =>
-    get<FeedPage>(
-      `/api/activity?limit=${opts?.limit ?? 20}&offset=${opts?.offset ?? 0}`
-    ),
+    get<FeedPage>(`/api/activity?limit=${opts?.limit ?? 20}&offset=${opts?.offset ?? 0}`),
   /** Platform-wide totals: event count plus total sponsored/ticket sales/released/refunded. */
   stats: () => get<PlatformStats>("/api/stats"),
   /** Live health, uptime, and RPC cache stats reported by inowo-api. */

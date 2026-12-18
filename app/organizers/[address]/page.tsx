@@ -17,9 +17,7 @@ interface Props {
 const STATUS_ORDER = { Active: 0, Ended: 1, Cancelled: 2 } as const;
 
 function byRelevance(a: InowoEvent, b: InowoEvent) {
-  return (
-    STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || b.date_unix - a.date_unix
-  );
+  return STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || b.date_unix - a.date_unix;
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
@@ -37,9 +35,9 @@ export default async function OrganizerPage({ params }: Props) {
     api.organizerEvents(address),
   ]);
 
-  const events = (
-    await Promise.all(organizerEvents.data.map((id) => api.event(id)))
-  ).sort(byRelevance);
+  const events = (await Promise.all(organizerEvents.data.map((id) => api.event(id)))).sort(
+    byRelevance
+  );
 
   return (
     <div className="min-h-screen bg-slate-950 text-white">
@@ -73,9 +71,7 @@ export default async function OrganizerPage({ params }: Props) {
         {events.length === 0 ? (
           <div className="border border-dashed border-white/10 rounded-xl p-12 text-center">
             <p className="text-slate-300 font-medium mb-2">Nothing organized yet</p>
-            <p className="text-slate-500 text-sm">
-              This address has never created an event.
-            </p>
+            <p className="text-slate-500 text-sm">This address has never created an event.</p>
           </div>
         ) : (
           <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">

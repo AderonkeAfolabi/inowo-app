@@ -13,12 +13,10 @@ import {
 } from "@stellar/stellar-sdk";
 
 export const CONTRACT_ID =
-  process.env.NEXT_PUBLIC_CONTRACT_ID ??
-  "CCWFDV2MIDV7QOEUJNZDFRRJY75O7S65JPVJ2S2WNARJ4INEMDTCNOPV";
+  process.env.NEXT_PUBLIC_CONTRACT_ID ?? "CCWFDV2MIDV7QOEUJNZDFRRJY75O7S65JPVJ2S2WNARJ4INEMDTCNOPV";
 export const RPC_URL =
   process.env.NEXT_PUBLIC_STELLAR_RPC_URL ?? "https://soroban-testnet.stellar.org";
-export const NETWORK_PASSPHRASE =
-  process.env.NEXT_PUBLIC_NETWORK_PASSPHRASE ?? Networks.TESTNET;
+export const NETWORK_PASSPHRASE = process.env.NEXT_PUBLIC_NETWORK_PASSPHRASE ?? Networks.TESTNET;
 
 /** Signs a transaction envelope (base64 XDR) and returns the signed XDR. */
 export type Signer = (txXdr: string) => Promise<string>;
@@ -118,10 +116,7 @@ export async function invoke(
   // Simulation fills in the footprint, auth, and resource fees, and fails
   // early (before any signature) if the contract would reject the call.
   const prepared = await rpcServer.prepareTransaction(tx);
-  const signed = TransactionBuilder.fromXDR(
-    await sign(prepared.toXDR()),
-    NETWORK_PASSPHRASE
-  );
+  const signed = TransactionBuilder.fromXDR(await sign(prepared.toXDR()), NETWORK_PASSPHRASE);
 
   const sent = await rpcServer.sendTransaction(signed);
   if (sent.status === "ERROR") {
@@ -141,10 +136,7 @@ export async function invoke(
 /** Runs a read-only contract call through simulation. No signature needed. */
 async function read(method: string, args: xdr.ScVal[]): Promise<unknown> {
   // Simulation does not check the source account, so a placeholder works.
-  const source = new Account(
-    "GCSOXELWBWKPQHSOUTEPGBUHR6W72V3ZCBO7DNBXRSEXZ3UN54CGVESY",
-    "0"
-  );
+  const source = new Account("GCSOXELWBWKPQHSOUTEPGBUHR6W72V3ZCBO7DNBXRSEXZ3UN54CGVESY", "0");
   const tx = new TransactionBuilder(source, {
     fee: BASE_FEE,
     networkPassphrase: NETWORK_PASSPHRASE,
@@ -172,12 +164,7 @@ export const inowo = {
 
   /** Claims back the price paid for a ticket to a cancelled event. Returns the refunded amount. */
   refundTicket: (owner: string, eventId: number, ticketId: number, sign: Signer) =>
-    invoke(
-      owner,
-      "refund_ticket",
-      [address(owner), u32(eventId), u32(ticketId)],
-      sign
-    ),
+    invoke(owner, "refund_ticket", [address(owner), u32(eventId), u32(ticketId)], sign),
 
   sponsorTotal: async (eventId: number, sponsor: string): Promise<bigint> =>
     BigInt((await read("get_sponsor_total", [u32(eventId), address(sponsor)])) as bigint),
@@ -210,12 +197,7 @@ export const inowo = {
     ),
 
   redeemTicket: (organizer: string, eventId: number, ticketId: number, sign: Signer) =>
-    invoke(
-      organizer,
-      "redeem_ticket",
-      [address(organizer), u32(eventId), u32(ticketId)],
-      sign
-    ),
+    invoke(organizer, "redeem_ticket", [address(organizer), u32(eventId), u32(ticketId)], sign),
 
   endEvent: (organizer: string, eventId: number, sign: Signer) =>
     invoke(organizer, "end_event", [address(organizer), u32(eventId)], sign),
@@ -252,7 +234,13 @@ export const inowo = {
     invoke(caller, "expire_event", [u32(eventId)], sign),
 
   /** Pays a budget line's recipient from escrow; never more than the line's remaining amount. */
-  releaseFunds: (organizer: string, eventId: number, lineId: number, amount: bigint, sign: Signer) =>
+  releaseFunds: (
+    organizer: string,
+    eventId: number,
+    lineId: number,
+    amount: bigint,
+    sign: Signer
+  ) =>
     invoke(
       organizer,
       "release_funds",
@@ -286,12 +274,7 @@ export const inowo = {
    * goal. The line ID is never reused.
    */
   removeBudgetLine: (organizer: string, eventId: number, lineId: number, sign: Signer) =>
-    invoke(
-      organizer,
-      "remove_budget_line",
-      [address(organizer), u32(eventId), u32(lineId)],
-      sign
-    ),
+    invoke(organizer, "remove_budget_line", [address(organizer), u32(eventId), u32(lineId)], sign),
 
   /**
    * Corrects an event's name, description, or venue. Only while the event
@@ -328,14 +311,7 @@ export const inowo = {
     invoke(
       organizer,
       "update_tier",
-      [
-        address(organizer),
-        u32(eventId),
-        u32(tierIndex),
-        str(name),
-        i128(price),
-        u32(supplyCap),
-      ],
+      [address(organizer), u32(eventId), u32(tierIndex), str(name), i128(price), u32(supplyCap)],
       sign
     ),
 

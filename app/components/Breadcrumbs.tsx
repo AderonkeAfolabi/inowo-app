@@ -15,16 +15,11 @@ export default function Breadcrumbs({ items }: { items: Crumb[] }) {
             <li key={`${item.label}-${i}`} className="flex items-center gap-1.5">
               {i > 0 && <span aria-hidden="true">/</span>}
               {item.href && !last ? (
-                <Link
-                  href={item.href}
-                  className="hover:text-white transition-colors"
-                >
+                <Link href={item.href} className="hover:text-white transition-colors">
                   {item.label}
                 </Link>
               ) : (
-                <span aria-current={last ? "page" : undefined}>
-                  {item.label}
-                </span>
+                <span aria-current={last ? "page" : undefined}>{item.label}</span>
               )}
             </li>
           );

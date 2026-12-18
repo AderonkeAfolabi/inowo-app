@@ -9,12 +9,14 @@
     "start": "next start",
     "lint": "eslint",
     "test": "vitest run",
-    "check:routes": "node scripts/check-route-boundaries.mjs"
+    "check:routes": "node scripts/check-route-boundaries.mjs",
+    "format": "prettier --write .",
+    "format:check": "prettier --check ."
   },
   "dependencies": {
     "@stellar/freighter-api": "^6.0.1",
     "@stellar/stellar-sdk": "^17.2.1",
-    "next": "16.2.7",
+    "next": "16.5.3",
     "react": "19.2.4",
     "react-dom": "19.2.4"
   },
@@ -25,8 +27,9 @@
     "@types/react": "^19",
     "@types/react-dom": "^19",
     "eslint": "^9",
-    "eslint-config-next": "16.2.7",
+    "eslint-config-next": "16.5.3",
     "jsdom": "^29.1.1",
+    "prettier": "^3.10.3",
     "tailwindcss": "^4",
     "typescript": "^5",
     "vitest": "^4.1.12"

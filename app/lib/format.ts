@@ -38,8 +38,13 @@ export function formatDateTime(iso: string): string {
 /** Format Unix seconds as a UTC date and time without changing formatDate. */
 export function formatDateTimeFromUnix(seconds: number): string {
   return new Date(seconds * 1000).toLocaleString("en-US", {
-    month: "short", day: "numeric", year: "numeric",
-    hour: "numeric", minute: "2-digit", timeZone: "UTC", timeZoneName: "short",
+    month: "short",
+    day: "numeric",
+    year: "numeric",
+    hour: "numeric",
+    minute: "2-digit",
+    timeZone: "UTC",
+    timeZoneName: "short",
   });
 }
 
@@ -49,8 +54,13 @@ export function formatRelativeTime(iso: string, now = Date.now()): string {
   if (!Number.isFinite(timestamp)) return "Unknown time";
   const elapsed = Math.round((timestamp - now) / 1000);
   const units: [number, Intl.RelativeTimeFormatUnit][] = [
-    [60, "second"], [60, "minute"], [24, "hour"], [7, "day"],
-    [4.34524, "week"], [12, "month"], [Number.POSITIVE_INFINITY, "year"],
+    [60, "second"],
+    [60, "minute"],
+    [24, "hour"],
+    [7, "day"],
+    [4.34524, "week"],
+    [12, "month"],
+    [Number.POSITIVE_INFINITY, "year"],
   ];
   let value = elapsed;
   let unit: Intl.RelativeTimeFormatUnit = "second";

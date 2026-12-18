@@ -12,10 +12,7 @@ export default function OrganizerProfileLink() {
   return (
     <p className="text-sm text-slate-400">
       Organized by{" "}
-      <Link
-        href={`/organizers/${address}`}
-        className="text-violet-400 hover:text-violet-300"
-      >
+      <Link href={`/organizers/${address}`} className="text-violet-400 hover:text-violet-300">
         {shortAddress(address)} — view your profile
       </Link>
     </p>

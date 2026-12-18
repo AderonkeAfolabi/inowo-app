@@ -7,8 +7,10 @@ const roots: string[] = [];
 afterEach(() => roots.splice(0).forEach((root) => rmSync(root, { recursive: true, force: true })));
 describe("route boundary checker", () => {
   it("reports missing loading/error files and passes when both are present", () => {
-    const root = mkdtempSync(join(tmpdir(), "inowo-route-check-")); roots.push(root);
-    const route = join(root, "events"); mkdirSync(route);
+    const root = mkdtempSync(join(tmpdir(), "inowo-route-check-"));
+    roots.push(root);
+    const route = join(root, "events");
+    mkdirSync(route);
     writeFileSync(join(route, "page.tsx"), "export default function Page() {}");
     const script = join(process.cwd(), "scripts/check-route-boundaries.mjs");
     const missing = spawnSync(process.execPath, [script, root], { encoding: "utf8" });

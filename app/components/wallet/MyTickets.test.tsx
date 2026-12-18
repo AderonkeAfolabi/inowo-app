@@ -47,12 +47,7 @@ describe("TransferForm", () => {
   it("keeps submit disabled for an invalid recipient and enables it for a valid one", () => {
     const onSubmit = vi.fn();
     render(
-      <TransferForm
-        busy={false}
-        currentAddress={OWNER}
-        onCancel={vi.fn()}
-        onSubmit={onSubmit}
-      />
+      <TransferForm busy={false} currentAddress={OWNER} onCancel={vi.fn()} onSubmit={onSubmit} />
     );
     const input = screen.getByPlaceholderText(/Recipient address/i);
     const submit = screen.getByRole("button", { name: "Review transfer" }) as HTMLButtonElement;

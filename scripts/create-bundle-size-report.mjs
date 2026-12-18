@@ -11,7 +11,7 @@ for (let index = 0; index < lines.length; index += 1) {
   if (!/^Route \((app|pages)\)/.test(lines[index].trimStart())) continue;
 
   const end = lines.findIndex(
-    (line, lineIndex) => lineIndex > index && line.includes("First Load JS shared by all"),
+    (line, lineIndex) => lineIndex > index && line.includes("First Load JS shared by all")
   );
   if (end === -1) {
     throw new Error(`Could not find the end of the Next.js route table in ${buildLogPath}`);
@@ -30,5 +30,5 @@ process.stdout.write(
     "## Page bundle sizes",
     ...tables.flatMap((table) => ["", "~~~text", table, "~~~"]),
     "",
-  ].join("\n"),
+  ].join("\n")
 );

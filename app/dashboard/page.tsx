@@ -17,8 +17,8 @@ export default function DashboardPage() {
         <div className="mb-10">
           <h1 className="text-4xl font-bold mb-3">Organizer Dashboard</h1>
           <p className="text-slate-400">
-            Create and manage your events. All actions are signed on-chain
-            through your Stellar wallet.
+            Create and manage your events. All actions are signed on-chain through your Stellar
+            wallet.
           </p>
         </div>
 
@@ -31,8 +31,7 @@ export default function DashboardPage() {
         </section>
 
         <p className="text-sm text-slate-500">
-          To end or cancel an event, or release escrowed funds to recipients, open it
-          from the{" "}
+          To end or cancel an event, or release escrowed funds to recipients, open it from the{" "}
           <Link href="/events" className="text-violet-400 hover:text-violet-300">
             events list
           </Link>{" "}

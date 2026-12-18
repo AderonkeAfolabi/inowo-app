@@ -25,8 +25,8 @@ export default async function Home() {
           Management on Stellar
         </h1>
         <p className="text-lg text-slate-400 max-w-2xl mx-auto mb-10">
-          Every sponsorship, ticket sale, and payout — on-chain, auditable, and
-          open to anyone. No hidden ledgers. No closed books.
+          Every sponsorship, ticket sale, and payout — on-chain, auditable, and open to anyone. No
+          hidden ledgers. No closed books.
         </p>
 
         {stats && <StatsStrip initialStats={stats} />}
@@ -55,20 +55,15 @@ export default async function Home() {
         <div className="max-w-6xl mx-auto">
           <h2 className="text-3xl font-bold text-center mb-4">Why on-chain?</h2>
           <p className="text-slate-400 text-center mb-14 max-w-xl mx-auto">
-            Moving the full money flow on-chain turns an event into a
-            transparent, auditable process.
+            Moving the full money flow on-chain turns an event into a transparent, auditable
+            process.
           </p>
           <div className="grid grid-cols-1 sm:grid-cols-2 gap-6">
             {features.map((f) => (
-              <div
-                key={f.title}
-                className="bg-slate-900 border border-white/10 rounded-xl p-6"
-              >
+              <div key={f.title} className="bg-slate-900 border border-white/10 rounded-xl p-6">
                 <div className="text-3xl mb-4">{f.icon}</div>
                 <h3 className="font-semibold text-lg mb-2">{f.title}</h3>
-                <p className="text-slate-400 text-sm leading-relaxed">
-                  {f.body}
-                </p>
+                <p className="text-slate-400 text-sm leading-relaxed">{f.body}</p>
               </div>
             ))}
           </div>
@@ -79,15 +74,11 @@ export default async function Home() {
       <section className="px-6 py-20 border-t border-white/10">
         <div className="max-w-4xl mx-auto">
           <h2 className="text-3xl font-bold text-center mb-4">How it works</h2>
-          <p className="text-slate-400 text-center mb-14">
-            Three steps for organizers.
-          </p>
+          <p className="text-slate-400 text-center mb-14">Three steps for organizers.</p>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-10">
             {steps.map((s) => (
               <div key={s.step} className="flex flex-col gap-3">
-                <span className="text-violet-500 font-mono font-bold text-sm">
-                  {s.step}
-                </span>
+                <span className="text-violet-500 font-mono font-bold text-sm">{s.step}</span>
                 <h3 className="font-semibold text-lg">{s.title}</h3>
                 <p className="text-slate-400 text-sm leading-relaxed">{s.body}</p>
               </div>
@@ -99,13 +90,10 @@ export default async function Home() {
       {/* Open source banner */}
       <section className="px-6 py-20 bg-violet-600/10 border-t border-violet-500/20">
         <div className="max-w-3xl mx-auto text-center">
-          <h2 className="text-3xl font-bold mb-4">
-            Open source. Open to contributors.
-          </h2>
+          <h2 className="text-3xl font-bold mb-4">Open source. Open to contributors.</h2>
           <p className="text-slate-400 mb-8 leading-relaxed">
-            Inowo is MIT-licensed and built in the open. Developers,
-            designers, and builders are welcome — pick an issue on GitHub
-            and get started.
+            Inowo is MIT-licensed and built in the open. Developers, designers, and builders are
+            welcome — pick an issue on GitHub and get started.
           </p>
           <a
             href="https://github.com/inowo-labs"
@@ -139,7 +127,6 @@ export default async function Home() {
     </div>
   );
 }
-
 
 const features = [
   {

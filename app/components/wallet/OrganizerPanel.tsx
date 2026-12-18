@@ -90,7 +90,9 @@ export default function OrganizerPanel({
         action === "end"
           ? inowo.endEvent(organizer, eventId, sign)
           : inowo.cancelEvent(organizer, eventId, sign),
-      action === "end" ? "Event ended. You can now release funds." : "Event cancelled. Refunds are open."
+      action === "end"
+        ? "Event ended. You can now release funds."
+        : "Event cancelled. Refunds are open."
     );
     if (ok) setPending(null);
   }
@@ -218,7 +220,9 @@ export default function OrganizerPanel({
                 onClick={() => confirm(pending)}
                 disabled={busy}
                 className={`flex-1 ${
-                  pending === "cancel" ? "bg-red-600 hover:bg-red-500" : "bg-violet-600 hover:bg-violet-500"
+                  pending === "cancel"
+                    ? "bg-red-600 hover:bg-red-500"
+                    : "bg-violet-600 hover:bg-violet-500"
                 } disabled:opacity-50 text-white text-sm font-medium px-4 py-2.5 rounded-lg transition-colors`}
               >
                 {busy ? "Waiting…" : CONFIRMATIONS[pending].action}
@@ -308,8 +312,8 @@ function ReleaseForm({
   if (releasable.length === 0) {
     return (
       <p className="text-sm text-slate-400">
-        No budget line has anything left to release — publish a new one before the event
-        starts next time to release more.
+        No budget line has anything left to release — publish a new one before the event starts next
+        time to release more.
       </p>
     );
   }
@@ -326,8 +330,8 @@ function ReleaseForm({
       className="space-y-3"
     >
       <p className="text-sm text-slate-400">
-        Release funds against a budget line. Each payout is public, next to every
-        contribution. {formatUsdc(balance)} in escrow.
+        Release funds against a budget line. Each payout is public, next to every contribution.{" "}
+        {formatUsdc(balance)} in escrow.
       </p>
 
       <Field id="release-line" label="Budget line" error={null}>
@@ -392,8 +396,8 @@ export function EditEventDetailsForm({
       className="space-y-3 pb-3 border-b border-white/10"
     >
       <p className="text-sm text-slate-400">
-        Correct a typo before anyone funds this event — this locks the moment
-        the first contribution lands, same as the budget.
+        Correct a typo before anyone funds this event — this locks the moment the first contribution
+        lands, same as the budget.
       </p>
 
       <Field id="edit-name" label="Event name" error={null}>
@@ -537,7 +541,11 @@ function EditTierForm({
   const price = parseUsdc(priceInput);
   const supplyCap = /^\d+$/.test(supplyCapInput) ? Number(supplyCapInput) : null;
   const valid =
-    name.trim().length > 0 && price !== null && price > BigInt(0) && supplyCap !== null && supplyCap > 0;
+    name.trim().length > 0 &&
+    price !== null &&
+    price > BigInt(0) &&
+    supplyCap !== null &&
+    supplyCap > 0;
 
   return (
     <form
@@ -614,7 +622,11 @@ export function AddTierForm({
   const price = parseUsdc(priceInput);
   const supplyCap = /^\d+$/.test(supplyCapInput) ? Number(supplyCapInput) : null;
   const valid =
-    name.trim().length > 0 && price !== null && price > BigInt(0) && supplyCap !== null && supplyCap > 0;
+    name.trim().length > 0 &&
+    price !== null &&
+    price > BigInt(0) &&
+    supplyCap !== null &&
+    supplyCap > 0;
 
   return (
     <form
@@ -635,8 +647,8 @@ export function AddTierForm({
       className="space-y-3 pb-3 border-b border-white/10"
     >
       <p className="text-sm text-slate-400">
-        Add another ticket tier before anyone funds this event — this locks
-        the moment the first contribution lands, same as the budget.
+        Add another ticket tier before anyone funds this event — this locks the moment the first
+        contribution lands, same as the budget.
       </p>
 
       <Field id="new-tier-name" label="Tier name" error={null}>
@@ -713,14 +725,16 @@ function AddBudgetLineForm({
   const amount = parseUsdc(amountInput);
   const bytes = memoBytes(purpose.trim());
   const errors = {
-    recipient: recipient && !isStellarAddress(recipient) ? "Enter a valid Stellar address (G…)." : null,
+    recipient:
+      recipient && !isStellarAddress(recipient) ? "Enter a valid Stellar address (G…)." : null,
     amount:
       amountInput && (amount === null || amount <= BigInt(0))
         ? "Enter a positive USDC amount."
         : amount !== null && amount > remaining
           ? `Only ${formatUsdc(remaining)} is left of the funding goal to budget.`
           : null,
-    purpose: bytes > MAX_MEMO_BYTES ? `Purpose is ${bytes} bytes; the limit is ${MAX_MEMO_BYTES}.` : null,
+    purpose:
+      bytes > MAX_MEMO_BYTES ? `Purpose is ${bytes} bytes; the limit is ${MAX_MEMO_BYTES}.` : null,
   };
   const valid =
     isStellarAddress(recipient) &&
@@ -752,9 +766,9 @@ function AddBudgetLineForm({
       className="space-y-3 pb-3 border-b border-white/10"
     >
       <p className="text-sm text-slate-400">
-        Publish a budget line before anyone funds this event — sponsors see it before
-        paying, and it locks the moment the first contribution lands.{" "}
-        {formatUsdc(remaining)} left to budget of the funding goal.
+        Publish a budget line before anyone funds this event — sponsors see it before paying, and it
+        locks the moment the first contribution lands. {formatUsdc(remaining)} left to budget of the
+        funding goal.
       </p>
 
       <Field id="line-recipient" label="Recipient address" error={errors.recipient}>
@@ -827,7 +841,11 @@ function BudgetLinesList({
                 {formatUsdc(l.released)} / {formatUsdc(l.amount)}
               </span>
               {BigInt(l.released) === BigInt(l.amount) && (
-                <span aria-label="Fully released" title="Fully released" className="text-emerald-400 font-semibold">
+                <span
+                  aria-label="Fully released"
+                  title="Fully released"
+                  className="text-emerald-400 font-semibold"
+                >
                   ✓
                 </span>
               )}
@@ -894,9 +912,9 @@ function AttachReceiptForm({
       className="space-y-3 pt-3 border-t border-white/10"
     >
       <p className="text-sm text-slate-400">
-        Attach proof of spend to a payout — a SHA-256 hash of the receipt
-        document (<code className="font-mono">sha256sum receipt.pdf</code>),
-        settable once. Keeps the document itself off-chain.
+        Attach proof of spend to a payout — a SHA-256 hash of the receipt document (
+        <code className="font-mono">sha256sum receipt.pdf</code>), settable once. Keeps the document
+        itself off-chain.
       </p>
 
       <Field id="receipt-payout" label="Payout" error={null}>

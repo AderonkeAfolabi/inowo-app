@@ -14,9 +14,7 @@ const STATUS_ORDER = { Active: 0, Ended: 1, Cancelled: 2 } as const;
 
 // Open events first, then soonest date first.
 function byRelevance(a: InowoEvent, b: InowoEvent) {
-  return (
-    STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || a.date_unix - b.date_unix
-  );
+  return STATUS_ORDER[a.status] - STATUS_ORDER[b.status] || a.date_unix - b.date_unix;
 }
 
 export default async function EventsPage() {
@@ -32,8 +30,8 @@ export default async function EventsPage() {
           <div>
             <h1 className="text-4xl font-bold mb-3">Events</h1>
             <p className="text-slate-400">
-              Every sponsorship, ticket sale, payout, and refund below is
-              settled on Stellar testnet and publicly verifiable.
+              Every sponsorship, ticket sale, payout, and refund below is settled on Stellar testnet
+              and publicly verifiable.
             </p>
           </div>
           <Link

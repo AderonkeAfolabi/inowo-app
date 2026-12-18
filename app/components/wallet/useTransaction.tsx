@@ -4,9 +4,7 @@ import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { friendlyError, txUrl, type InvokeResult } from "../../lib/contract";
 
-export type Outcome =
-  | { ok: true; message: string; hash: string }
-  | { ok: false; message: string };
+export type Outcome = { ok: true; message: string; hash: string } | { ok: false; message: string };
 
 /**
  * Runs a contract transaction, tracks its pending state, and re-reads the
@@ -39,10 +37,7 @@ export function useTransaction() {
 export function TxOutcome({ outcome }: { outcome: Outcome | null }) {
   if (!outcome) return null;
   return (
-    <p
-      role="status"
-      className={`text-sm ${outcome.ok ? "text-emerald-400" : "text-red-400"}`}
-    >
+    <p role="status" className={`text-sm ${outcome.ok ? "text-emerald-400" : "text-red-400"}`}>
       {outcome.message}{" "}
       {outcome.ok && (
         <a

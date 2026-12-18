@@ -120,9 +120,7 @@ export default function MyTickets() {
   if (!address) {
     return (
       <div className={panelClass}>
-        <p className="text-sm text-slate-400 mb-4">
-          Connect a wallet to see the tickets it holds.
-        </p>
+        <p className="text-sm text-slate-400 mb-4">Connect a wallet to see the tickets it holds.</p>
         <ConnectButton />
       </div>
     );
@@ -262,7 +260,11 @@ export function TransferForm({
         autoFocus
       />
       <div className="flex gap-2">
-        <button type="submit" disabled={busy || !valid || isSelfTransfer} className={`${buttonClass} flex-1`}>
+        <button
+          type="submit"
+          disabled={busy || !valid || isSelfTransfer}
+          className={`${buttonClass} flex-1`}
+        >
           {busy ? "Transferring…" : "Review transfer"}
         </button>
         <button
@@ -282,8 +284,8 @@ export function TransferForm({
       {confirming && !isSelfTransfer && (
         <div className="border border-amber-400/30 bg-amber-400/5 rounded-lg p-3 space-y-3">
           <p className="text-sm text-amber-200">
-            Transfer this ticket to <span className="font-mono break-all">{trimmedTo}</span>?
-            This cannot be undone by you.
+            Transfer this ticket to <span className="font-mono break-all">{trimmedTo}</span>? This
+            cannot be undone by you.
           </p>
           <div className="flex gap-2">
             <button
@@ -309,22 +311,32 @@ export function TransferForm({
   );
 }
 
-export function StatusPill({ ticket, eventStatus }: { ticket: EventTicket; eventStatus: EventStatus }) {
+export function StatusPill({
+  ticket,
+  eventStatus,
+}: {
+  ticket: EventTicket;
+  eventStatus: EventStatus;
+}) {
   if (ticket.refunded) return <Pill tone="amber">Refunded</Pill>;
   if (eventStatus === "Cancelled") return <Pill tone="amber">Refund available</Pill>;
   if (ticket.redeemed) return <Pill tone="slate">Checked in</Pill>;
   return <Pill tone="emerald">Valid</Pill>;
 }
 
-function Pill({ tone, children }: { tone: "emerald" | "amber" | "slate"; children: React.ReactNode }) {
+function Pill({
+  tone,
+  children,
+}: {
+  tone: "emerald" | "amber" | "slate";
+  children: React.ReactNode;
+}) {
   const styles = {
     emerald: "bg-emerald-500/10 text-emerald-400 border-emerald-500/20",
     amber: "bg-amber-500/10 text-amber-400 border-amber-500/20",
     slate: "bg-slate-500/10 text-slate-400 border-slate-500/20",
   }[tone];
   return (
-    <span className={`shrink-0 text-xs border px-2 py-0.5 rounded-full ${styles}`}>
-      {children}
-    </span>
+    <span className={`shrink-0 text-xs border px-2 py-0.5 rounded-full ${styles}`}>{children}</span>
   );
 }

@@ -45,12 +45,8 @@ export default async function ActivityPage({ searchParams }: Props) {
   const feed = await api.activity({ limit: PAGE_SIZE, offset });
 
   const eventIds = [...new Set(feed.data.map((item) => item.event_id))];
-  const events = await Promise.all(
-    eventIds.map((id) => api.event(id).catch(() => null))
-  );
-  const eventNames = new Map(
-    eventIds.map((id, i) => [id, events[i]?.name ?? `Event #${id}`])
-  );
+  const events = await Promise.all(eventIds.map((id) => api.event(id).catch(() => null)));
+  const eventNames = new Map(eventIds.map((id, i) => [id, events[i]?.name ?? `Event #${id}`]));
 
   const hasOlder = offset + feed.data.length < feed.total;
   const hasNewer = offset > 0;
@@ -62,24 +58,19 @@ export default async function ActivityPage({ searchParams }: Props) {
       <div className="max-w-4xl mx-auto px-6 py-16">
         <h1 className="text-3xl sm:text-4xl font-bold mb-3">Activity</h1>
         <p className="text-slate-400 mb-10">
-          Every sponsorship, ticket sale, payout, and refund across every
-          event, newest first.
+          Every sponsorship, ticket sale, payout, and refund across every event, newest first.
         </p>
 
         {feed.data.length === 0 ? (
           <div className="border border-dashed border-white/10 rounded-xl p-12 text-center">
             <p className="text-slate-300 font-medium mb-2">Nothing yet</p>
-            <p className="text-slate-500 text-sm">
-              Activity across all events will appear here.
-            </p>
+            <p className="text-slate-500 text-sm">Activity across all events will appear here.</p>
           </div>
         ) : (
           <div className="space-y-8">
             {groupFeedByDay(feed.data, new Date()).map((group) => (
               <section key={group.label}>
-                <h2 className="text-xs font-medium text-slate-400 mb-3">
-                  {group.label}
-                </h2>
+                <h2 className="text-xs font-medium text-slate-400 mb-3">{group.label}</h2>
                 <ul className="bg-slate-900 border border-white/10 rounded-xl divide-y divide-white/10">
                   {group.items.map((item) => (
                     <FeedRow

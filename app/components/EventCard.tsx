@@ -7,8 +7,7 @@ export default function EventCard({ event }: { event: InowoEvent }) {
   const progress = percent(event.balance, event.funding_goal);
   const barWidth = progress > 0 ? Math.max(progress, 2) : 0;
   const fullyFunded =
-    event.status === "Active" &&
-    BigInt(event.balance) >= BigInt(event.funding_goal);
+    event.status === "Active" && BigInt(event.balance) >= BigInt(event.funding_goal);
 
   return (
     <Link href={`/events/${event.id}`} className="block h-full">
@@ -17,9 +16,7 @@ export default function EventCard({ event }: { event: InowoEvent }) {
           <h3 className="font-semibold text-lg leading-tight">{event.name}</h3>
           <div className="flex shrink-0 flex-col items-end gap-1">
             <StatusBadge status={event.status} />
-            {fullyFunded && (
-              <span className="text-[10px] text-violet-300">Fully funded</span>
-            )}
+            {fullyFunded && <span className="text-[10px] text-violet-300">Fully funded</span>}
           </div>
         </div>
 
@@ -34,14 +31,9 @@ export default function EventCard({ event }: { event: InowoEvent }) {
             <span>{progress}%</span>
           </div>
           <div className="h-1.5 bg-slate-800 rounded-full overflow-hidden">
-            <div
-              className="h-full bg-violet-500 rounded-full"
-              style={{ width: `${barWidth}%` }}
-            />
+            <div className="h-full bg-violet-500 rounded-full" style={{ width: `${barWidth}%` }} />
           </div>
-          <p className="text-xs text-slate-600 mt-1">
-            Goal: {formatUsdc(event.funding_goal)}
-          </p>
+          <p className="text-xs text-slate-600 mt-1">Goal: {formatUsdc(event.funding_goal)}</p>
         </div>
       </div>
     </Link>

@@ -45,9 +45,7 @@ export default function EventActions({
 
   return (
     <div className={panelClass}>
-      <h2 className="font-semibold">
-        {status === "Active" ? "Get involved" : "Refunds"}
-      </h2>
+      <h2 className="font-semibold">{status === "Active" ? "Get involved" : "Refunds"}</h2>
 
       {expired && (
         <ExpireEventPanel
@@ -128,9 +126,8 @@ function ExpireEventPanel({
   return (
     <div className="mb-4 p-4 bg-amber-500/10 border border-amber-500/20 rounded-lg space-y-2">
       <p className="text-sm text-amber-200">
-        This event missed its funding deadline without reaching its goal.
-        Anyone can cancel it now — not just the organizer — to open refunds
-        for every sponsor and ticket holder.
+        This event missed its funding deadline without reaching its goal. Anyone can cancel it now —
+        not just the organizer — to open refunds for every sponsor and ticket holder.
       </p>
       {address && (
         <button onClick={onExpire} disabled={busy} className={buttonClass}>

@@ -2,12 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import { useState } from "react";
-import {
-  friendlyError,
-  inowo,
-  parseUsdc,
-  type TierInput,
-} from "../../lib/contract";
+import { friendlyError, inowo, parseUsdc, type TierInput } from "../../lib/contract";
 import { isHighPrice } from "../../lib/pricing";
 import ConnectButton from "./ConnectButton";
 import HighPriceNotice from "./HighPriceNotice";
@@ -47,14 +42,11 @@ function validate(form: {
   if (!form.venue.trim()) return { ok: false, error: "Add a venue." };
 
   const dateMs = Date.parse(form.date);
-  if (Number.isNaN(dateMs))
-    return { ok: false, error: "Choose a date and time." };
-  if (dateMs <= Date.now())
-    return { ok: false, error: "The event date must be in the future." };
+  if (Number.isNaN(dateMs)) return { ok: false, error: "Choose a date and time." };
+  if (dateMs <= Date.now()) return { ok: false, error: "The event date must be in the future." };
 
   const deadlineMs = Date.parse(form.deadline);
-  if (Number.isNaN(deadlineMs))
-    return { ok: false, error: "Choose a funding deadline." };
+  if (Number.isNaN(deadlineMs)) return { ok: false, error: "Choose a funding deadline." };
   if (deadlineMs <= Date.now())
     return { ok: false, error: "The funding deadline must be in the future." };
   if (deadlineMs > dateMs)
@@ -71,8 +63,7 @@ function validate(form: {
     };
   }
 
-  if (form.tiers.length === 0)
-    return { ok: false, error: "Add at least one ticket tier." };
+  if (form.tiers.length === 0) return { ok: false, error: "Add at least one ticket tier." };
   const tiers: TierInput[] = [];
   for (const [i, t] of form.tiers.entries()) {
     const label = `Tier ${i + 1}`;
@@ -106,9 +97,7 @@ export default function CreateEventForm() {
   const [date, setDate] = useState("");
   const [deadline, setDeadline] = useState("");
   const [goal, setGoal] = useState("");
-  const [tiers, setTiers] = useState<TierDraft[]>([
-    { name: "General", price: "", supplyCap: "" },
-  ]);
+  const [tiers, setTiers] = useState<TierDraft[]>([{ name: "General", price: "", supplyCap: "" }]);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [highPriceTiers, setHighPriceTiers] = useState<string[] | null>(null);
@@ -116,9 +105,7 @@ export default function CreateEventForm() {
   // Any edit to the form withdraws a pending high-price confirmation.
   const updateTier = (index: number, patch: Partial<TierDraft>) => {
     setHighPriceTiers(null);
-    setTiers((current) =>
-      current.map((t, i) => (i === index ? { ...t, ...patch } : t)),
-    );
+    setTiers((current) => current.map((t, i) => (i === index ? { ...t, ...patch } : t)));
   };
 
   function submit(e: React.FormEvent) {
@@ -159,7 +146,7 @@ export default function CreateEventForm() {
           fundingDeadline: checked.fundingDeadline,
           tiers: checked.tiers,
         },
-        sign,
+        sign
       );
       router.push(`/events/${eventId}`);
     } catch (err) {
@@ -173,8 +160,8 @@ export default function CreateEventForm() {
       <div className="bg-slate-900 border border-white/10 rounded-xl p-8 text-center">
         <p className="font-medium mb-2">Connect a wallet to create an event</p>
         <p className="text-slate-400 text-sm mb-6">
-          The connected address becomes the event&apos;s organizer: only it can
-          end or cancel the event and release funds.
+          The connected address becomes the event&apos;s organizer: only it can end or cancel the
+          event and release funds.
         </p>
         <ConnectButton />
       </div>
@@ -184,11 +171,7 @@ export default function CreateEventForm() {
   return (
     <form onSubmit={submit} className="space-y-8" noValidate>
       <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-        <Labeled
-          id="event-name"
-          label="Event name"
-          hint={`${Array.from(name).length} characters`}
-        >
+        <Labeled id="event-name" label="Event name" hint={`${Array.from(name).length} characters`}>
           <input
             id="event-name"
             value={name}
@@ -197,11 +180,7 @@ export default function CreateEventForm() {
             placeholder="e.g. Lagos Stellar Builders Meetup"
           />
         </Labeled>
-        <Labeled
-          id="event-venue"
-          label="Venue"
-          hint={`${Array.from(venue).length} characters`}
-        >
+        <Labeled id="event-venue" label="Venue" hint={`${Array.from(venue).length} characters`}>
           <input
             id="event-venue"
             value={venue}
@@ -228,8 +207,8 @@ export default function CreateEventForm() {
             className={inputClass}
           />
           <p className="text-xs text-slate-500 mt-1">
-            If the funding goal isn&apos;t met by this time, anyone can cancel
-            the event and open refunds.
+            If the funding goal isn&apos;t met by this time, anyone can cancel the event and open
+            refunds.
           </p>
         </Labeled>
         <Labeled id="event-goal" label="Funding goal (USDC)">
@@ -259,10 +238,7 @@ export default function CreateEventForm() {
       <fieldset className="space-y-3">
         <legend className="font-semibold mb-1">Ticket tiers</legend>
         {tiers.map((tier, i) => (
-          <div
-            key={i}
-            className="grid grid-cols-[1fr_7rem_6rem_auto] gap-2 items-end"
-          >
+          <div key={i} className="grid grid-cols-[1fr_7rem_6rem_auto] gap-2 items-end">
             <Labeled id={`tier-${i}-name`} label={i === 0 ? "Name" : ""}>
               <input
                 id={`tier-${i}-name`}
@@ -273,10 +249,7 @@ export default function CreateEventForm() {
                 placeholder="e.g. VIP"
               />
             </Labeled>
-            <Labeled
-              id={`tier-${i}-price`}
-              label={i === 0 ? "Price (USDC)" : ""}
-            >
+            <Labeled id={`tier-${i}-price`} label={i === 0 ? "Price (USDC)" : ""}>
               <input
                 id={`tier-${i}-price`}
                 aria-label={`Tier ${i + 1} price in USDC`}
